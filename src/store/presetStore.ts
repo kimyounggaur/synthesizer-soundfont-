@@ -1,38 +1,35 @@
 import { create } from 'zustand';
 import type { SynthPreset } from '../types/synth';
-import { readUserPresets, writeUserPresets } from '../utils/presetStorage';
+import { loadStoredPresets, writeUserPresets, type StorageIssue } from '../utils/presetStorage';
 
 interface PresetStore {
   userPresets: SynthPreset[];
-  loadUserPresets: () => void;
+  storageIssue: StorageIssue | null;
+  restoredPresets: { repaired: number; dropped: number };
   saveUserPreset: (preset: SynthPreset) => void;
   deleteUserPreset: (id: string) => void;
   renameUserPreset: (id: string, name: string) => void;
   importUserPresets: (presets: SynthPreset[]) => void;
 }
 
-export const usePresetStore = create<PresetStore>((set, get) => ({
-  userPresets: [],
-  loadUserPresets: () => set({ userPresets: readUserPresets() }),
-  saveUserPreset: (preset) => {
-    const next = [preset, ...get().userPresets.filter((item) => item.id !== preset.id)];
-    writeUserPresets(next);
-    set({ userPresets: next });
-  },
-  deleteUserPreset: (id) => {
-    const next = get().userPresets.filter((preset) => preset.id !== id);
-    writeUserPresets(next);
-    set({ userPresets: next });
-  },
-  renameUserPreset: (id, name) => {
-    const next = get().userPresets.map((preset) => (preset.id === id ? { ...preset, name } : preset));
-    writeUserPresets(next);
-    set({ userPresets: next });
-  },
-  importUserPresets: (presets) => {
-    const existing = get().userPresets;
-    const next = [...presets, ...existing.filter((preset) => !presets.some((incoming) => incoming.id === preset.id))];
-    writeUserPresets(next);
-    set({ userPresets: next });
-  },
-}));
+const initial = loadStoredPresets();
+
+export const usePresetStore = create<PresetStore>((set, get) => {
+  const save = (userPresets: SynthPreset[]) => {
+    const storageIssue = writeUserPresets(userPresets);
+    set({ userPresets, storageIssue, restoredPresets: { repaired: 0, dropped: 0 } });
+  };
+
+  return {
+    userPresets: initial.presets,
+    storageIssue: initial.issue,
+    restoredPresets: { repaired: initial.repaired, dropped: initial.dropped },
+    saveUserPreset: (preset) => save([preset, ...get().userPresets.filter((item) => item.id !== preset.id)]),
+    deleteUserPreset: (id) => save(get().userPresets.filter((preset) => preset.id !== id)),
+    renameUserPreset: (id, name) => save(get().userPresets.map((preset) => preset.id === id ? { ...preset, name } : preset)),
+    importUserPresets: (presets) => {
+      const incomingIds = new Set(presets.map((preset) => preset.id));
+      save([...presets, ...get().userPresets.filter((preset) => !incomingIds.has(preset.id))]);
+    },
+  };
+});

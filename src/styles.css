@@ -115,11 +115,6 @@
     transform: translateY(1px);
   }
 
-  .panic-button {
-    border-color: rgba(242, 184, 75, 0.48);
-    color: #ffe2a6;
-  }
-
   .mini-select,
   .mini-input {
     width: 100%;
@@ -156,19 +151,6 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.72);
   }
 
-  .brand-plate {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 0.8rem;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    border-radius: 7px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
-      #101318;
-    padding: 0.8rem;
-  }
-
   .brand-mark {
     display: grid;
     width: 3rem;
@@ -195,19 +177,6 @@
     text-transform: uppercase;
   }
 
-  .brand-subtitle {
-    margin-top: 0.2rem;
-    color: #89959c;
-    font-size: 0.75rem;
-  }
-
-  .top-control-strip {
-    display: grid;
-    grid-template-columns: minmax(70px, 0.7fr) minmax(70px, 0.7fr) minmax(92px, 0.9fr) minmax(104px, 0.9fr);
-    gap: 0.65rem;
-    align-items: stretch;
-  }
-
   .compact-control {
     display: grid;
     min-width: 0;
@@ -223,23 +192,6 @@
       linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0)),
       #0c1015;
     box-shadow: inset 0 1px 5px rgba(0, 0, 0, 0.55);
-  }
-
-  .panic-stack {
-    display: grid;
-    gap: 0.45rem;
-    align-content: center;
-  }
-
-  .clip-indicator {
-    color: #77838a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-    text-align: center;
-  }
-
-  .clip-indicator.is-hot {
-    color: #ff9c9c;
   }
 
   .level-meter {
@@ -395,123 +347,6 @@
   .level-meter-fill.is-hot {
     background: linear-gradient(90deg, #ff9a43, #ff3d3d);
     box-shadow: 0 0 12px rgba(255, 61, 61, 0.52);
-  }
-
-  .main-console-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
-    gap: 1rem;
-  }
-
-  .primary-module-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.86fr);
-    gap: 1rem;
-  }
-
-  .primary-module-grid > .osc-panel {
-    grid-row: span 2;
-  }
-
-  .side-rack-grid {
-    display: grid;
-    gap: 1rem;
-    align-content: start;
-  }
-
-  .movable-console-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-    gap: 1rem;
-  }
-
-  .movable-panel-frame {
-    display: grid;
-    min-width: 0;
-    align-content: start;
-    gap: 0.35rem;
-  }
-
-  .movable-panel-oscillators,
-  .movable-panel-presets,
-  .movable-panel-samples {
-    grid-column: span 2;
-  }
-
-  .movable-panel-frame.is-dragging {
-    opacity: 0.52;
-  }
-
-  .movable-panel-frame.is-drop-target {
-    border-radius: 8px;
-    outline: 2px solid rgba(77, 215, 109, 0.72);
-    outline-offset: 0.22rem;
-  }
-
-  .panel-drag-controls {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.45rem;
-    min-width: 0;
-    padding: 0 0.25rem;
-  }
-
-  .panel-drag-controls > span {
-    overflow: hidden;
-    color: rgba(223, 250, 255, 0.72);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 900;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .panel-drag-handle {
-    display: grid;
-    width: 1.8rem;
-    height: 1.8rem;
-    flex: 0 0 auto;
-    place-items: center;
-    border: 1px solid rgba(39, 105, 55, 0.62);
-    border-radius: 6px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08)),
-      #73d982;
-    cursor: grab;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.48),
-      inset 0 -1px 0 rgba(12, 78, 30, 0.22),
-      0 4px 12px rgba(28, 100, 44, 0.22);
-  }
-
-  .panel-drag-handle:hover {
-    border-color: rgba(35, 102, 50, 0.84);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.56),
-      0 0 14px rgba(115, 217, 130, 0.38);
-  }
-
-  .panel-drag-handle:active {
-    cursor: grabbing;
-    transform: translateY(1px);
-  }
-
-  .drag-grip-dots {
-    display: grid;
-    grid-template-columns: repeat(2, 0.22rem);
-    grid-template-rows: repeat(3, 0.22rem);
-    gap: 0.17rem;
-  }
-
-  .drag-grip-dots span {
-    width: 0.22rem;
-    height: 0.22rem;
-    border-radius: 999px;
-    background: rgba(25, 82, 38, 0.82);
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.34);
   }
 
   .section-panel {
@@ -806,14 +641,6 @@
     transform: translateX(-50%);
   }
 
-  .knob-range {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-  }
-
   .knob-value {
     width: 100%;
     min-height: 1.35rem;
@@ -966,60 +793,6 @@
     font-size: 0.72rem;
   }
 
-  .program-display {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 42%);
-    min-width: 0;
-    overflow: hidden;
-    align-items: stretch;
-    gap: 0.75rem;
-    border: 1px solid rgba(94, 232, 255, 0.26);
-    border-radius: 7px;
-    background:
-      linear-gradient(180deg, rgba(94, 232, 255, 0.075), rgba(255, 255, 255, 0.012)),
-      #05080d;
-    padding: 0.55rem 0.6rem;
-    box-shadow: inset 0 0 22px rgba(94, 232, 255, 0.08), 0 0 18px rgba(94, 232, 255, 0.06);
-  }
-
-  .program-display-copy {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    min-width: 0;
-    align-content: center;
-  }
-
-  .program-display-eyebrow,
-  .program-display-detail,
-  .program-display-status {
-    color: rgba(223, 250, 255, 0.66);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-
-  .program-display-name {
-    overflow: hidden;
-    color: #f4fdff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 1rem;
-    font-weight: 900;
-    line-height: 1.05;
-    text-overflow: ellipsis;
-    text-shadow: 0 0 14px rgba(94, 232, 255, 0.42);
-    white-space: nowrap;
-  }
-
-  .program-display-status {
-    align-self: end;
-    color: rgba(223, 250, 255, 0.82);
-    font-size: 0.58rem;
-    text-transform: none;
-  }
-
   .preset-artwork {
     position: relative;
     min-width: 0;
@@ -1131,41 +904,6 @@
       0 1px 0 rgba(0, 0, 0, 0.84) !important;
   }
 
-  .preset-list {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .preset-group {
-    display: grid;
-    gap: 0.45rem;
-  }
-
-  .preset-group-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
-    color: #aab4b8;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-    font-weight: 800;
-    padding: 0 0.15rem 0.28rem;
-    text-transform: uppercase;
-  }
-
-  .preset-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.5rem;
-    align-items: center;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    border-radius: 6px;
-    background: rgba(0, 0, 0, 0.2);
-    padding: 0.55rem;
-  }
-
   /* Arturia Prophet V inspired skin */
   body {
     color: #efe7d3;
@@ -1245,14 +983,6 @@
       #121212;
   }
 
-  .brand-plate {
-    border-color: rgba(214, 184, 126, 0.34);
-    border-radius: 5px;
-    background:
-      linear-gradient(180deg, #211f1c, #111111),
-      #15130f;
-  }
-
   .brand-mark {
     width: 3.35rem;
     border-color: rgba(255, 89, 62, 0.46);
@@ -1272,7 +1002,6 @@
     font-weight: 700;
   }
 
-  .brand-subtitle,
   .control-label,
   .knob-label,
   .panel-title {
@@ -1448,14 +1177,6 @@
     box-shadow: 0 0 14px rgba(255, 90, 63, 0.86);
   }
 
-  .clip-indicator {
-    color: #9d7e4a;
-  }
-
-  .clip-indicator.is-hot {
-    color: #ff725b;
-  }
-
   .filter-curve {
     border-color: rgba(207, 166, 91, 0.26);
     background:
@@ -1496,19 +1217,6 @@
       linear-gradient(180deg, #1d1b19, #050505 84%) !important;
     color: #c7a96f;
     box-shadow: inset 0 -6px 10px rgba(255, 255, 255, 0.055), 0 3px 0 rgba(0, 0, 0, 0.54);
-  }
-
-  .preset-group-header {
-    border-bottom-color: rgba(207, 166, 91, 0.24);
-    color: #c7a96f;
-  }
-
-  .preset-row {
-    border-color: rgba(207, 166, 91, 0.22);
-    border-radius: 4px;
-    background:
-      linear-gradient(180deg, rgba(255, 236, 192, 0.035), rgba(0, 0, 0, 0.04)),
-      #0f0e0d;
   }
 
   /* M-VAVE SMK-37 Elite inspired control skin */
@@ -1602,21 +1310,12 @@
     text-transform: uppercase;
   }
 
-  .brand-subtitle,
   .section-panel-eyebrow,
   .control-label,
   .knob-label,
-  .panel-title,
-  .preset-group-header {
+  .panel-title {
     color: #eef3f4;
     text-shadow: 0 1px 1px rgba(0, 0, 0, 0.34);
-  }
-
-  .brand-plate {
-    border-color: rgba(23, 29, 38, 0.38);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04)),
-      #59636e;
   }
 
   .brand-mark {
@@ -1753,8 +1452,7 @@
 
   .led-button.is-active,
   .led-button.is-danger,
-  .led-button.is-danger.is-active,
-  .panic-button {
+  .led-button.is-danger.is-active {
     border-color: rgba(174, 49, 6, 0.55);
     background:
       radial-gradient(circle at 35% 15%, rgba(255, 255, 255, 0.38), transparent 18%),
@@ -1775,14 +1473,6 @@
 
   .range {
     accent-color: #ff5f18;
-  }
-
-  .preset-row {
-    border-color: rgba(34, 39, 45, 0.22);
-    border-radius: 8px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035)),
-      #56616b;
   }
 
   .filter-curve {
@@ -1823,10 +1513,6 @@
       0 3px 0 rgba(80, 25, 8, 0.56);
   }
 
-  .main-console-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(440px, 540px);
-  }
-
   .synth-workbench {
     width: 100%;
     min-height: 100svh;
@@ -1836,315 +1522,6 @@
     width: 100%;
     max-width: none;
     min-height: calc(100svh - 1rem);
-  }
-
-  .side-rack-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .flex-preset-panel {
-    display: grid;
-    gap: 0;
-    overflow: hidden;
-    min-height: 31.5rem;
-    padding: 0;
-    border-color: rgba(16, 18, 22, 0.62);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.025)),
-      #171a20;
-  }
-
-  .flex-preset-header {
-    display: grid;
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
-    min-height: 2.45rem;
-    border-bottom: 1px solid rgba(255, 117, 38, 0.28);
-    background: linear-gradient(180deg, #101319, #0a0c10);
-  }
-
-  .flex-preset-tabs,
-  .flex-preset-heading {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-width: 0;
-    padding: 0 0.85rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .flex-preset-tabs {
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    color: #7e858f;
-  }
-
-  .flex-preset-tabs span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.4rem;
-  }
-
-  .flex-preset-tabs .is-active,
-  .flex-preset-heading {
-    color: #ff8a2c;
-  }
-
-  .flex-preset-heading {
-    justify-content: space-between;
-  }
-
-  .flex-preset-body {
-    display: grid;
-    grid-template-columns: minmax(160px, 0.88fr) minmax(220px, 1.12fr);
-    min-height: 29rem;
-  }
-
-  .flex-preset-sidebar {
-    display: grid;
-    grid-template-rows: minmax(10rem, 1fr) auto auto;
-    min-width: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    background:
-      linear-gradient(180deg, rgba(255, 117, 38, 0.05), rgba(0, 0, 0, 0) 10rem),
-      #20232b;
-  }
-
-  .flex-library-list {
-    overflow: auto;
-    padding: 0.35rem 0;
-  }
-
-  .flex-library-button {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    width: 100%;
-    min-height: 1.66rem;
-    gap: 0.55rem;
-    padding: 0.12rem 0.5rem;
-    color: #c6cbd2;
-    font-size: 0.76rem;
-    line-height: 1.05;
-    text-align: left;
-  }
-
-  .flex-library-button span:first-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .flex-library-button span:last-child {
-    color: #7f8790;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-  }
-
-  .flex-library-button:hover,
-  .flex-library-button.is-active {
-    background: linear-gradient(90deg, #d5792f, #c96924);
-    color: #16110d;
-  }
-
-  .flex-library-button:hover span:last-child,
-  .flex-library-button.is-active span:last-child {
-    color: rgba(22, 17, 13, 0.72);
-  }
-
-  .flex-library-divider {
-    height: 1px;
-    margin: 0.35rem 0;
-    background: rgba(255, 255, 255, 0.08);
-  }
-
-  .flex-preset-tools,
-  .flex-output {
-    display: grid;
-    gap: 0.45rem;
-    padding: 0.65rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(9, 11, 15, 0.32);
-  }
-
-  .flex-tool-title,
-  .flex-output-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    color: #ff8a2c;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .flex-import-textarea {
-    min-height: 4.6rem;
-    resize: vertical;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-  }
-
-  .flex-output-header span:last-child {
-    color: #d6e6dc;
-  }
-
-  .flex-output-header .is-clipping {
-    color: #ff4f35;
-  }
-
-  .flex-meter-line {
-    display: grid;
-    grid-template-columns: 2.4rem minmax(0, 1fr);
-    align-items: center;
-    gap: 0.45rem;
-    color: #9aa2ad;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    text-transform: uppercase;
-  }
-
-  .flex-meter-track {
-    height: 0.5rem;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
-    background: #07090c;
-  }
-
-  .flex-meter-fill {
-    height: 100%;
-    border-radius: inherit;
-    background: linear-gradient(90deg, #57df91, #f6cb4d 72%, #ff7335);
-    box-shadow: 0 0 10px rgba(255, 117, 38, 0.26);
-  }
-
-  .flex-meter-fill.is-hot {
-    background: linear-gradient(90deg, #ff8c34, #ff3d28);
-  }
-
-  .flex-preset-main {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    min-width: 0;
-    background: #1b1e25;
-  }
-
-  .flex-search-row {
-    display: grid;
-    gap: 0.55rem;
-    padding: 0.65rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: #161920;
-  }
-
-  .flex-search-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    color: #c9d0d8;
-    font-size: 0.75rem;
-    font-weight: 800;
-  }
-
-  .flex-search-meta span:last-child {
-    color: #ff8a2c;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    text-transform: uppercase;
-  }
-
-  .flex-preset-list {
-    overflow: auto;
-    min-height: 0;
-    max-height: 24.5rem;
-    padding: 0.28rem 0;
-  }
-
-  .flex-preset-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    min-height: 1.72rem;
-    gap: 0.35rem;
-    padding: 0 0.35rem 0 0.55rem;
-    color: #cad0d7;
-  }
-
-  .flex-preset-row:hover,
-  .flex-preset-row.is-active {
-    background: linear-gradient(90deg, #df8437, #c96d26);
-    color: #15100c;
-  }
-
-  .flex-preset-load {
-    display: block;
-    min-width: 0;
-    text-align: left;
-  }
-
-  .flex-preset-name,
-  .flex-preset-meta {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .flex-preset-name {
-    font-size: 0.78rem;
-    font-weight: 800;
-    line-height: 1.1;
-  }
-
-  .flex-preset-meta {
-    color: #7f8790;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    text-transform: uppercase;
-  }
-
-  .flex-preset-row:hover .flex-preset-meta,
-  .flex-preset-row.is-active .flex-preset-meta {
-    color: rgba(21, 16, 12, 0.68);
-  }
-
-  .flex-preset-loaded,
-  .flex-delete-button {
-    border-radius: 5px;
-    padding: 0.18rem 0.34rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .flex-preset-loaded {
-    color: inherit;
-    opacity: 0.72;
-  }
-
-  .flex-delete-button {
-    background: rgba(7, 9, 12, 0.24);
-    color: inherit;
-  }
-
-  .flex-delete-button:hover {
-    background: rgba(7, 9, 12, 0.42);
-  }
-
-  .flex-empty-state {
-    margin: 0.55rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 7px;
-    padding: 0.8rem;
-    color: #8f98a3;
-    font-size: 0.78rem;
-    text-align: center;
-    background: rgba(0, 0, 0, 0.16);
   }
 
   /* Arturia MiniLab MK3 pink edition inspired skin */
@@ -2231,20 +1608,11 @@
     color: #fbf7ff;
   }
 
-  .brand-subtitle,
   .control-label,
   .knob-label,
-  .panel-title,
-  .preset-group-header {
+  .panel-title {
     color: #4a3650;
     text-shadow: none;
-  }
-
-  .brand-plate {
-    border-color: rgba(80, 59, 86, 0.22);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.1)),
-      #e8c2dc;
   }
 
   .brand-mark {
@@ -2361,8 +1729,7 @@
 
   .led-button.is-active,
   .led-button.is-danger,
-  .led-button.is-danger.is-active,
-  .panic-button {
+  .led-button.is-danger.is-active {
     border-color: rgba(94, 232, 255, 0.88);
     background:
       linear-gradient(180deg, #13101a, #050408 76%);
@@ -2423,151 +1790,6 @@
     box-shadow:
       inset 0 -7px 11px rgba(0, 0, 0, 0.52),
       0 3px 0 rgba(46, 34, 51, 0.58);
-  }
-
-  .flex-preset-panel {
-    border-color: rgba(31, 20, 36, 0.62);
-    background:
-      linear-gradient(180deg, rgba(94, 232, 255, 0.04), rgba(0, 0, 0, 0.02)),
-      #100d15;
-  }
-
-  .flex-preset-header {
-    border-bottom-color: rgba(94, 232, 255, 0.28);
-    background: linear-gradient(180deg, #14101b, #08060c);
-  }
-
-  .flex-preset-tabs .is-active,
-  .flex-preset-heading,
-  .flex-tool-title,
-  .flex-output-header,
-  .flex-search-meta span:last-child {
-    color: #6ff0ff;
-  }
-
-  .flex-preset-sidebar {
-    background:
-      linear-gradient(180deg, rgba(94, 232, 255, 0.04), rgba(0, 0, 0, 0) 10rem),
-      #18131e;
-  }
-
-  .flex-library-button,
-  .flex-preset-row {
-    color: #efeaf4;
-  }
-
-  .flex-library-button:hover,
-  .flex-library-button.is-active,
-  .flex-preset-row:hover,
-  .flex-preset-row.is-active {
-    background: linear-gradient(90deg, #6df1ff, #55d8f3);
-    color: #111017;
-  }
-
-  .flex-preset-main,
-  .flex-search-row {
-    background: #100d15;
-  }
-
-  .flex-meter-fill {
-    background: linear-gradient(90deg, #6ff0ff, #d9f8ff 72%, #ffffff);
-    box-shadow: 0 0 10px rgba(94, 232, 255, 0.38);
-  }
-
-  .flex-meter-fill.is-hot {
-    background: linear-gradient(90deg, #fff0f8, #ff78c9);
-  }
-
-  .flex-preset-panel {
-    min-height: 42rem;
-  }
-
-  .flex-preset-header {
-    min-height: 3.25rem;
-  }
-
-  .flex-preset-tabs,
-  .flex-preset-heading {
-    padding: 0 1rem;
-    font-size: clamp(1rem, 1.1vw, 1.3rem);
-    line-height: 1.05;
-  }
-
-  .flex-preset-tabs span {
-    min-height: 3.2rem;
-  }
-
-  .flex-library-button {
-    min-height: 2.35rem;
-    padding: 0.25rem 0.72rem;
-    font-size: clamp(0.92rem, 0.95vw, 1.12rem);
-    font-weight: 900;
-  }
-
-  .flex-library-button span:last-child {
-    font-size: clamp(0.78rem, 0.8vw, 0.95rem);
-  }
-
-  .flex-tool-title,
-  .flex-output-header {
-    font-size: clamp(0.78rem, 0.78vw, 0.95rem);
-  }
-
-  .flex-search-meta {
-    font-size: clamp(1rem, 1vw, 1.18rem);
-  }
-
-  .flex-search-meta span:last-child {
-    font-size: clamp(0.82rem, 0.8vw, 0.95rem);
-  }
-
-  .flex-search-row .mini-input {
-    min-height: 3rem;
-    font-size: clamp(1rem, 1vw, 1.2rem);
-    font-weight: 800;
-  }
-
-  .flex-preset-list {
-    max-height: 34rem;
-  }
-
-  .flex-preset-row {
-    min-height: 3.15rem;
-    gap: 0.5rem;
-    padding: 0.22rem 0.55rem 0.22rem 0.75rem;
-  }
-
-  .flex-preset-name {
-    font-size: clamp(1rem, 1vw, 1.22rem);
-    line-height: 1.08;
-  }
-
-  .flex-preset-meta {
-    margin-top: 0.18rem;
-    font-size: clamp(0.72rem, 0.72vw, 0.88rem);
-    line-height: 1.08;
-  }
-
-  .flex-preset-loaded,
-  .flex-delete-button {
-    font-size: clamp(0.68rem, 0.68vw, 0.82rem);
-  }
-
-  .modulation-console-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    align-items: start;
-    gap: 1rem;
-  }
-
-  .main-console-grid,
-  .primary-module-grid,
-  .side-rack-grid {
-    align-items: start;
-  }
-
-  .primary-module-grid > .osc-panel {
-    grid-row: auto;
   }
 
   .section-panel {
@@ -2742,455 +1964,6 @@
     margin-top: 0.75rem;
   }
 
-  .sample-preset-panel {
-    min-height: 42rem;
-    overflow: hidden;
-    border-color: rgba(31, 20, 36, 0.62);
-    background:
-      linear-gradient(180deg, rgba(94, 232, 255, 0.04), rgba(255, 255, 255, 0.03)),
-      #100d15;
-  }
-
-  .sample-preset-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 3.25rem;
-    border-bottom: 1px solid rgba(94, 232, 255, 0.28);
-    background: linear-gradient(180deg, #14101b, #08060c);
-    padding: 0.65rem 0.85rem;
-  }
-
-  .sample-preset-eyebrow {
-    color: rgba(239, 248, 255, 0.64);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .sample-preset-title {
-    overflow: hidden;
-    color: #6ff0ff;
-    font-size: clamp(1rem, 1.1vw, 1.3rem);
-    font-weight: 900;
-    line-height: 1.05;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .sample-engine-mode {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(4.8rem, 1fr));
-    gap: 0.35rem;
-  }
-
-  .sample-mode-button {
-    min-height: 2.2rem;
-    border: 1px solid rgba(94, 232, 255, 0.22);
-    border-radius: 6px;
-    background: rgba(8, 6, 12, 0.86);
-    color: #efeaf4;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .sample-mode-button:hover,
-  .sample-mode-button.is-active {
-    border-color: rgba(94, 232, 255, 0.9);
-    background: linear-gradient(180deg, #6df1ff, #55d8f3);
-    color: #111017;
-  }
-
-  .sample-preset-body {
-    display: grid;
-    grid-template-columns: minmax(180px, 0.42fr) minmax(0, 1fr);
-    min-height: 38.75rem;
-  }
-
-  .sample-preset-sidebar {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 0.65rem;
-    min-width: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    background:
-      linear-gradient(180deg, rgba(94, 232, 255, 0.04), rgba(0, 0, 0, 0) 10rem),
-      #18131e;
-    padding: 0.65rem;
-  }
-
-  .sample-category-list {
-    display: grid;
-    align-content: start;
-    gap: 0.18rem;
-    min-height: 0;
-    overflow: auto;
-  }
-
-  .sample-category-button {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    min-height: 2.35rem;
-    gap: 0.5rem;
-    border-radius: 4px;
-    color: #efeaf4;
-    padding: 0.25rem 0.72rem;
-    text-align: left;
-    transition: background-color 120ms ease, color 120ms ease;
-  }
-
-  .sample-category-button span:first-child {
-    overflow: hidden;
-    font-size: clamp(0.9rem, 0.95vw, 1.08rem);
-    font-weight: 900;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sample-category-button span:last-child {
-    min-width: 1.8rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #6ff0ff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(0.76rem, 0.8vw, 0.9rem);
-    font-weight: 900;
-    text-align: center;
-  }
-
-  .sample-category-button:hover,
-  .sample-category-button.is-active {
-    background: linear-gradient(90deg, #6df1ff, #55d8f3);
-    color: #111017;
-  }
-
-  .sample-category-button:hover span:last-child,
-  .sample-category-button.is-active span:last-child {
-    background: rgba(17, 16, 23, 0.13);
-    color: rgba(17, 16, 23, 0.72);
-  }
-
-  .sample-switch-bank {
-    display: grid;
-    gap: 0.45rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding-top: 0.65rem;
-  }
-
-  .sample-check-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #efeaf4;
-    font-size: 0.78rem;
-    font-weight: 800;
-  }
-
-  .sample-check-row input {
-    width: 1rem;
-    height: 1rem;
-    accent-color: #6ff0ff;
-  }
-
-  .sample-bank-error {
-    border: 1px solid rgba(255, 122, 93, 0.36);
-    border-radius: 6px;
-    background: rgba(255, 122, 93, 0.08);
-    color: #ffd0c7;
-    font-size: 0.72rem;
-    line-height: 1.25;
-    padding: 0.5rem;
-  }
-
-  .sample-bank-message {
-    border: 1px solid rgba(81, 245, 198, 0.28);
-    border-radius: 6px;
-    background: rgba(7, 18, 15, 0.72);
-    color: var(--ws-lcd-text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 900;
-    line-height: 1.25;
-    padding: 0.5rem;
-    text-transform: uppercase;
-  }
-
-  .sample-bank-message.is-warning {
-    border-color: rgba(242, 184, 75, 0.42);
-    background: rgba(242, 184, 75, 0.08);
-    color: #ffe2a3;
-  }
-
-  .sample-preset-main {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    min-width: 0;
-    background: #100d15;
-  }
-
-  .sample-search-row {
-    display: grid;
-    gap: 0.55rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: #100d15;
-    padding: 0.65rem;
-  }
-
-  .sample-search-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    color: #c9d0d8;
-    font-size: clamp(1rem, 1vw, 1.18rem);
-    font-weight: 900;
-  }
-
-  .sample-search-meta span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sample-search-meta span:last-child {
-    color: #6ff0ff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(0.78rem, 0.8vw, 0.95rem);
-    text-transform: uppercase;
-  }
-
-  .sample-search-row .mini-input {
-    min-height: 3rem;
-    font-size: clamp(1rem, 1vw, 1.2rem);
-    font-weight: 800;
-  }
-
-  .sample-preset-content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.48fr);
-    min-height: 0;
-  }
-
-  .sample-preset-list {
-    min-height: 0;
-    max-height: 34rem;
-    overflow: auto;
-    padding: 0.28rem 0;
-  }
-
-  .sample-preset-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    min-height: 3.15rem;
-    gap: 0.5rem;
-    color: #efeaf4;
-    padding: 0.22rem 0.55rem 0.22rem 0.75rem;
-  }
-
-  .sample-preset-row:hover,
-  .sample-preset-row.is-active {
-    background: linear-gradient(90deg, #6df1ff, #55d8f3);
-    color: #111017;
-  }
-
-  .sample-preset-load {
-    display: block;
-    min-width: 0;
-    text-align: left;
-  }
-
-  .sample-preset-name,
-  .sample-preset-meta {
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .sample-preset-name {
-    font-size: clamp(1rem, 1vw, 1.22rem);
-    font-weight: 900;
-    line-height: 1.08;
-  }
-
-  .sample-preset-meta {
-    margin-top: 0.18rem;
-    color: #87909a;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(0.72rem, 0.72vw, 0.88rem);
-    line-height: 1.08;
-    text-transform: uppercase;
-  }
-
-  .sample-preset-row:hover .sample-preset-meta,
-  .sample-preset-row.is-active .sample-preset-meta {
-    color: rgba(17, 16, 23, 0.68);
-  }
-
-  .sample-preset-zone-count {
-    border-radius: 5px;
-    background: rgba(7, 9, 12, 0.24);
-    color: inherit;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(0.68rem, 0.68vw, 0.82rem);
-    font-weight: 900;
-    padding: 0.18rem 0.34rem;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .sample-layer-controls {
-    display: grid;
-    align-content: start;
-    gap: 0.75rem;
-    min-width: 0;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(24, 19, 30, 0.72);
-    padding: 0.75rem;
-  }
-
-  .sample-license-readout {
-    display: grid;
-    gap: 0.32rem;
-    border: 1px solid rgba(94, 232, 255, 0.22);
-    border-radius: 6px;
-    background: #0b0810;
-    padding: 0.55rem;
-  }
-
-  .sample-license-readout span {
-    color: rgba(239, 248, 255, 0.62);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.64rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .sample-license-readout strong {
-    color: #eefbff;
-    font-size: 0.78rem;
-    line-height: 1.25;
-  }
-
-  .sample-knob-grid,
-  .sample-filter-knobs {
-    display: grid;
-    gap: 0.65rem;
-  }
-
-  .sample-knob-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sample-filter-row {
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .sample-filter-knobs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .sample-layer-panel .section-panel-body {
-    display: grid;
-  }
-
-  .sample-layer-grid {
-    display: grid;
-    gap: 0.8rem;
-  }
-
-  .sample-layer-engine-block,
-  .sample-layer-bank-block,
-  .sample-layer-controls-block,
-  .sample-layer-filter-block {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .sample-layer-select-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-  }
-
-  .sample-layer-bank-meta {
-    display: grid;
-    gap: 0.28rem;
-    border: 1px solid rgba(94, 232, 255, 0.18);
-    border-radius: 6px;
-    background: rgba(6, 8, 12, 0.42);
-    padding: 0.55rem 0.65rem;
-  }
-
-  .sample-layer-bank-meta span,
-  .sample-layer-bank-meta strong {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    line-height: 1.25;
-  }
-
-  .sample-layer-bank-meta span {
-    color: #aeb9c0;
-    font-size: 0.78rem;
-  }
-
-  .sample-layer-bank-meta strong {
-    color: #e8fbff;
-    font-size: 0.76rem;
-  }
-
-  .sample-slider-row {
-    display: grid;
-    grid-template-columns: minmax(4.8rem, 0.55fr) minmax(0, 1fr) minmax(4.5rem, auto);
-    gap: 0.65rem;
-    align-items: center;
-    color: #edf7f7;
-  }
-
-  .sample-slider-row span,
-  .sample-slider-row strong {
-    font-size: 0.74rem;
-    font-weight: 900;
-    line-height: 1.1;
-  }
-
-  .sample-slider-row span {
-    color: #a9b7bc;
-    text-transform: uppercase;
-  }
-
-  .sample-slider-row strong {
-    color: #6ff0ff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    text-align: right;
-    white-space: nowrap;
-  }
-
-  .sample-preload-button {
-    width: 100%;
-    font-size: 0.78rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .sample-preload-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.48;
-  }
-
-  .sample-layer-message {
-    margin-top: -0.15rem;
-  }
-
   .workstation-page {
     min-width: 0;
     background:
@@ -3245,65 +2018,6 @@
       #11161c;
   }
 
-  .workstation-brand-plate {
-    border-color: rgba(188, 197, 206, 0.2);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.12)),
-      #181d23;
-  }
-
-  .workstation-brand-plate .brand-mark {
-    border-color: rgba(66, 198, 255, 0.36);
-    background:
-      linear-gradient(180deg, rgba(66, 198, 255, 0.18), rgba(7, 18, 15, 0.12)),
-      #06090d;
-    color: var(--ws-blue);
-  }
-
-  .workstation-touch-mode-strip {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.32rem;
-    align-content: stretch;
-    min-width: 0;
-    border: 1px solid rgba(188, 197, 206, 0.16);
-    border-radius: 8px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.01)),
-      #0a0e12;
-    padding: 0.35rem;
-  }
-
-  .touch-mode-button {
-    min-width: 0;
-    min-height: 2.4rem;
-    border: 1px solid rgba(66, 198, 255, 0.16);
-    border-radius: 6px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(0, 0, 0, 0.16)),
-      #151b21;
-    color: #cfd9dd;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    font-weight: 900;
-    padding: 0.35rem 0.28rem;
-    text-align: center;
-    text-transform: uppercase;
-  }
-
-  .touch-mode-button.is-active,
-  .touch-mode-button[aria-pressed="true"] {
-    border-color: rgba(66, 198, 255, 0.64);
-    background:
-      linear-gradient(180deg, rgba(66, 198, 255, 0.24), rgba(81, 245, 198, 0.08)),
-      #07120f;
-    color: #e9fffb;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 0 18px rgba(66, 198, 255, 0.16);
-  }
-
-  .workstation-program-lcd,
   .workstation-lcd-frame {
     position: relative;
     min-width: 0;
@@ -3474,34 +2188,6 @@
     opacity: 0.22;
   }
 
-  .workstation-tabs {
-    display: flex;
-    min-width: 0;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    justify-content: flex-end;
-  }
-
-  .workstation-tab {
-    min-height: 1.9rem;
-    border: 1px solid rgba(81, 245, 198, 0.18);
-    border-radius: 5px;
-    background: rgba(7, 18, 15, 0.72);
-    color: var(--ws-lcd-dim);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-    font-weight: 900;
-    padding: 0.42rem 0.55rem;
-    text-align: center;
-    text-transform: uppercase;
-  }
-
-  .workstation-tab.is-active,
-  .workstation-tab[aria-selected="true"] {
-    border-color: rgba(81, 245, 198, 0.62);
-    color: var(--ws-lcd-text);
-  }
-
   .workstation-breadcrumb {
     display: flex;
     min-width: 0;
@@ -3534,60 +2220,6 @@
     content: ">";
     margin-left: 0.35rem;
     color: var(--ws-lcd-dim);
-  }
-
-  .workstation-soft-keys {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.38rem;
-    min-width: 0;
-  }
-
-  .workstation-soft-key {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.35rem;
-    align-items: center;
-    min-width: 0;
-    min-height: 2.35rem;
-    border: 1px solid rgba(188, 197, 206, 0.2);
-    border-radius: 5px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.18)),
-      rgba(20, 23, 28, 0.92);
-    color: rgba(185, 255, 232, 0.78);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    font-weight: 900;
-    padding: 0.4rem 0.48rem;
-    text-align: left;
-    text-transform: uppercase;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.74);
-  }
-
-  .workstation-soft-key strong,
-  .workstation-soft-key span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .workstation-soft-key strong {
-    color: var(--ws-cyan);
-  }
-
-  .workstation-soft-key.is-active {
-    border-color: rgba(81, 245, 198, 0.56);
-    color: var(--ws-lcd-text);
-  }
-
-  .workstation-soft-key:disabled {
-    cursor: not-allowed;
-    opacity: 0.48;
-    filter: saturate(0.7);
   }
 
   .workstation-status-bar {
@@ -3665,12 +2297,6 @@
     top: 0.5rem;
   }
 
-  .workstation-rack-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.42rem;
-  }
-
   .soft-button.is-danger,
   .global-hardware-button.is-danger {
     border-color: rgba(255, 115, 115, 0.42);
@@ -3690,11 +2316,6 @@
 
   .workstation-keybed-frame > .panel {
     background: rgba(8, 10, 13, 0.42);
-  }
-
-  .workstation-keyboard-between-frame {
-    position: relative;
-    z-index: 1;
   }
 
   .workstation-lower-panel-frame {
@@ -3756,34 +2377,6 @@
     align-items: center;
   }
 
-  .workstation-subtabs {
-    display: flex;
-    min-width: 0;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    justify-content: flex-end;
-  }
-
-  .workstation-subtab {
-    min-height: 1.9rem;
-    border: 1px solid rgba(81, 245, 198, 0.2);
-    border-radius: 5px;
-    background: rgba(6, 10, 13, 0.78);
-    color: #9db4b8;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-    font-weight: 900;
-    padding: 0.42rem 0.55rem;
-    text-align: center;
-    text-transform: uppercase;
-  }
-
-  .workstation-subtab.is-active,
-  .workstation-subtab[aria-selected="true"] {
-    border-color: rgba(81, 245, 198, 0.6);
-    color: #c7fff0;
-  }
-
   .workstation-mvp-panel-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3803,34 +2396,11 @@
     align-items: center;
   }
 
-  .workstation-page-grid {
-    display: grid;
-    min-width: 0;
-    gap: 0.75rem;
-  }
-
-  .workstation-osc-grid,
-  .filter-amp-visual-grid,
-  .filter-amp-envelope-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .workstation-card {
     display: grid;
     min-width: 0;
     gap: 0.72rem;
     align-content: start;
-  }
-
-  .workstation-card-wide {
-    min-height: 0;
-  }
-
-  .workstation-card-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(112px, 0.42fr);
-    gap: 0.65rem;
-    align-items: center;
   }
 
   .workstation-select-control .mini-select {
@@ -3843,98 +2413,6 @@
     gap: 0.6rem;
   }
 
-  .workstation-osc-knobs,
-  .workstation-env-knobs {
-    grid-template-columns: repeat(4, minmax(56px, 1fr));
-  }
-
-  .workstation-source-grid {
-    display: grid;
-    grid-template-columns: minmax(112px, 1fr) repeat(2, minmax(56px, 0.72fr));
-    gap: 0.6rem;
-    align-items: end;
-  }
-
-  .workstation-noise-grid {
-    grid-template-columns: minmax(112px, 1fr) minmax(64px, 0.72fr);
-  }
-
-  .workstation-filter-curve {
-    height: 7rem;
-  }
-
-  .filter-amp-graph-card {
-    gap: 0.65rem;
-  }
-
-  .workstation-envelope-graphs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.6rem;
-  }
-
-  .workstation-envelope-graph {
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid rgba(242, 184, 75, 0.2);
-    border-radius: 6px;
-    background:
-      linear-gradient(180deg, rgba(242, 184, 75, 0.08), rgba(0, 0, 0, 0.02)),
-      #090d10;
-    padding: 0.45rem;
-  }
-
-  .workstation-envelope-graph-red {
-    border-color: rgba(255, 115, 115, 0.24);
-  }
-
-  .workstation-graph-label {
-    color: #b9c8c8;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .workstation-envelope-graph svg {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1.45;
-    margin-top: 0.28rem;
-  }
-
-  .workstation-graph-grid {
-    fill: none;
-    stroke: rgba(148, 163, 184, 0.16);
-    stroke-width: 1;
-  }
-
-  .workstation-adsr-path {
-    fill: none;
-    stroke: #f2b84b;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 4;
-    filter: drop-shadow(0 0 4px rgba(242, 184, 75, 0.35));
-  }
-
-  .workstation-envelope-graph-red .workstation-adsr-path {
-    stroke: #ff7373;
-    filter: drop-shadow(0 0 4px rgba(255, 115, 115, 0.35));
-  }
-
-  .filter-amp-filter-knobs {
-    align-content: stretch;
-  }
-
-  .workstation-filter-knobs {
-    grid-template-columns: repeat(5, minmax(62px, 1fr));
-  }
-
-  .workstation-envelope-card {
-    gap: 0.7rem;
-  }
-
   .workstation-led-dot {
     display: inline-block;
     width: 0.7rem;
@@ -3945,8 +2423,7 @@
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65);
   }
 
-  .workstation-led-dot.is-active,
-  .modulation-route-row.is-active .workstation-led-dot {
+  .workstation-led-dot.is-active {
     background: #51f5c6;
     box-shadow: 0 0 14px rgba(81, 245, 198, 0.78);
   }
@@ -3956,322 +2433,8 @@
     height: 0.48rem;
   }
 
-  .modulation-page-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .modulation-lfo-card {
-    gap: 0.7rem;
-  }
-
-  .modulation-status-stack {
-    display: grid;
-    gap: 0.4rem;
-    justify-items: end;
-  }
-
-  .modulation-sync-badge {
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    border-radius: 5px;
-    background: rgba(7, 10, 13, 0.72);
-    color: #9db4b8;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    font-weight: 900;
-    padding: 0.25rem 0.42rem;
-  }
-
-  .modulation-sync-badge.is-active {
-    border-color: rgba(81, 245, 198, 0.48);
-    color: #c7fff0;
-  }
-
-  .modulation-control-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.55rem;
-  }
-
-  .modulation-knob-grid {
-    grid-template-columns: repeat(2, minmax(72px, 1fr));
-  }
-
-  .modulation-routing-list {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .modulation-route-row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 0.5rem;
-    align-items: center;
-    min-height: 2rem;
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 5px;
-    background: rgba(4, 8, 10, 0.5);
-    color: #aab9bc;
-    font-size: 0.74rem;
-    font-weight: 800;
-    padding: 0.28rem 0.45rem;
-    text-align: left;
-  }
-
-  .modulation-route-row span:nth-child(2) {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .modulation-route-row strong {
-    color: #6ff0ff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-  }
-
-  .modulation-route-row.is-active {
-    border-color: rgba(81, 245, 198, 0.45);
-    background: rgba(81, 245, 198, 0.08);
-    color: #eefcf8;
-  }
-
-  .wave-vector-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr);
-    grid-template-areas:
-      "pad detail"
-      "lane detail";
-    gap: 0.75rem;
-  }
-
-  .wave-vector-pad-card {
-    grid-area: pad;
-  }
-
-  .wave-vector-lane-card {
-    grid-area: lane;
-  }
-
-  .wave-vector-step-card {
-    grid-area: detail;
-  }
-
-  .workstation-vector-pad {
-    aspect-ratio: 1 / 0.58;
-    min-height: 14rem;
-    cursor: crosshair;
-  }
-
-  .workstation-vector-pad:focus-visible {
-    outline: 2px solid rgba(81, 245, 198, 0.58);
-    outline-offset: 2px;
-  }
-
-  .wave-vector-weights {
-    align-self: stretch;
-  }
-
-  .wave-vector-mix-knobs {
-    grid-template-columns: repeat(2, minmax(72px, 1fr));
-  }
-
-  .workstation-wave-lane {
-    grid-template-columns: repeat(16, minmax(0, 1fr));
-  }
-
-  .wave-vector-step-knobs {
-    grid-template-columns: repeat(2, minmax(68px, 1fr));
-  }
-
-  .effects-page-layout {
-    display: grid;
-    grid-template-columns: minmax(220px, 0.55fr) minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .effects-control-card,
-  .effects-chain-card {
-    align-content: start;
-  }
-
-  .effects-add-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.55rem;
-    align-items: end;
-  }
-
-  .effects-add-button {
-    min-width: 5.8rem;
-    min-height: 2.1rem;
-    font-size: 0.76rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .effects-default-slots {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .effects-default-slot {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0.55rem;
-    align-items: center;
-    min-height: 2.35rem;
-    border: 1px solid rgba(242, 184, 75, 0.18);
-    border-radius: 5px;
-    background: rgba(8, 8, 10, 0.58);
-    padding: 0.35rem 0.5rem;
-    text-align: left;
-  }
-
-  .effects-default-slot span,
-  .effects-master-slot span {
-    color: #aeb9c0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    font-weight: 900;
-  }
-
-  .effects-default-slot strong,
-  .effects-master-slot strong {
-    min-width: 0;
-    overflow: hidden;
-    color: #ffe2a6;
-    font-size: 0.78rem;
-    font-weight: 900;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .effects-default-slot.is-loaded {
-    border-color: rgba(81, 245, 198, 0.42);
-    background: rgba(81, 245, 198, 0.07);
-  }
-
-  .effects-chain-card {
-    grid-column: 2;
-  }
-
-  .effects-chain-view {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
-  }
-
-  .effects-chain-node {
-    position: relative;
-    border: 1px solid rgba(94, 232, 255, 0.2);
-    border-radius: 5px;
-    background: rgba(5, 8, 12, 0.7);
-    color: #c8d8dc;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.68rem;
-    font-weight: 900;
-    padding: 0.38rem 0.5rem;
-  }
-
-  .effects-chain-node:not(:last-child)::after {
-    content: ">";
-    margin-left: 0.42rem;
-    color: rgba(94, 232, 255, 0.6);
-  }
-
-  .effects-chain-node.is-fx {
-    border-color: rgba(81, 245, 198, 0.4);
-    color: #c7fff0;
-  }
-
-  .effects-master-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .effects-master-slot {
-    display: grid;
-    gap: 0.25rem;
-    border: 1px solid rgba(94, 232, 255, 0.18);
-    border-radius: 5px;
-    background: rgba(5, 8, 12, 0.52);
-    padding: 0.48rem 0.55rem;
-  }
-
-  .effects-insert-rack {
-    display: grid;
-    grid-column: 1 / -1;
-    gap: 0.65rem;
-  }
-
-  .effects-workstation-slot {
-    gap: 0.65rem;
-  }
-
-  .effects-order-button {
-    min-width: 3.5rem;
-    min-height: 2.15rem;
-    font-size: 0.72rem;
-    font-weight: 900;
-    padding: 0 0.55rem;
-    text-transform: uppercase;
-  }
-
-  .effects-order-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.42;
-  }
-
-  .effects-workstation-knobs {
-    grid-template-columns: repeat(4, minmax(62px, 1fr));
-  }
-
   .workstation-effects-empty {
     min-height: 4rem;
-  }
-
-  .global-page-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .global-card {
-    gap: 0.7rem;
-  }
-
-  .global-audio-grid,
-  .global-keyboard-grid {
-    display: grid;
-    gap: 0.65rem;
-    align-items: center;
-  }
-
-  .global-audio-grid {
-    grid-template-columns: minmax(78px, 0.7fr) repeat(2, minmax(88px, 1fr)) minmax(96px, auto);
-  }
-
-  .global-keyboard-grid {
-    grid-template-columns: auto minmax(5.8rem, auto) auto minmax(130px, 1fr);
-  }
-
-  .global-velocity-control {
-    min-width: 0;
-  }
-
-  .global-engine-buttons,
-  .global-system-actions {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .global-engine-buttons {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .global-system-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .global-hardware-button {
@@ -4280,44 +2443,6 @@
     font-weight: 900;
     padding: 0 0.75rem;
     text-transform: uppercase;
-  }
-
-  .global-about-list {
-    display: grid;
-    gap: 0.42rem;
-  }
-
-  .global-status-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.65rem;
-    align-items: center;
-    min-height: 2.2rem;
-    border: 1px solid rgba(242, 184, 75, 0.16);
-    border-radius: 5px;
-    background: rgba(8, 8, 10, 0.48);
-    padding: 0.4rem 0.55rem;
-  }
-
-  .global-status-row span,
-  .global-status-row strong {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .global-status-row span {
-    color: #aeb9c0;
-    font-size: 0.76rem;
-    font-weight: 800;
-  }
-
-  .global-status-row strong {
-    color: #ffe2a6;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 900;
   }
 
   .midi-panel {
@@ -4864,42 +2989,6 @@
     line-height: 1.35;
   }
 
-  .workstation-performance-strip {
-    display: grid;
-    grid-template-columns: auto minmax(180px, 0.8fr) auto auto auto;
-    gap: 0.55rem;
-    align-items: stretch;
-    border: 1px solid rgba(81, 245, 198, 0.22);
-    border-radius: 8px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
-      #101419;
-    padding: 0.65rem;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.7);
-  }
-
-  .performance-strip-section {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 0.4rem;
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 6px;
-    background: rgba(6, 9, 12, 0.52);
-    padding: 0.4rem;
-  }
-
-  .performance-velocity-section {
-    display: grid;
-    grid-template-columns: auto minmax(96px, 1fr) auto;
-  }
-
-  .performance-mode-section,
-  .performance-toggle-section,
-  .performance-action-section {
-    flex-wrap: wrap;
-  }
-
   .performance-button {
     display: inline-flex;
     min-height: 2.2rem;
@@ -4963,25 +3052,6 @@
   .performance-button.is-danger:hover {
     border-color: rgba(255, 115, 115, 0.82);
     color: #ffe8e8;
-  }
-
-  .performance-lcd {
-    display: grid;
-    min-height: 2.2rem;
-    min-width: 4.7rem;
-    place-items: center;
-    border: 1px solid rgba(81, 245, 198, 0.26);
-    border-radius: 5px;
-    background:
-      linear-gradient(180deg, rgba(81, 245, 198, 0.12), rgba(81, 245, 198, 0.035)),
-      #071012;
-    color: #c7fff0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.76rem;
-    font-weight: 900;
-    padding: 0 0.58rem;
-    text-transform: uppercase;
-    white-space: nowrap;
   }
 
   .sample-page-layout {
@@ -5101,17 +3171,12 @@
     overflow: auto;
   }
 
-  .sample-page-toggle-grid,
-  .sample-page-engine-grid {
+  .sample-page-toggle-grid {
     display: grid;
     gap: 0.42rem;
   }
 
   .sample-page-toggle-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .sample-page-engine-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -5350,17 +3415,9 @@
     min-height: 0;
   }
 
-  .program-list-heading,
   .program-list {
     position: relative;
     z-index: 1;
-  }
-
-  .program-list-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 0.6fr) minmax(180px, 0.4fr);
-    gap: 0.55rem;
-    align-items: center;
   }
 
   .program-list {
@@ -5416,19 +3473,6 @@
     color: inherit;
     padding: 0;
     text-align: left;
-  }
-
-  .program-delete-button {
-    min-height: 1.8rem;
-    border: 1px solid rgba(255, 115, 115, 0.34);
-    border-radius: 5px;
-    background: rgba(255, 115, 115, 0.08);
-    color: #ffd4d4;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.66rem;
-    font-weight: 900;
-    padding: 0.25rem 0.42rem;
-    text-transform: uppercase;
   }
 
   .program-row:hover,
@@ -5533,18 +3577,9 @@
 
   @media (max-width: 1100px) {
     .workstation-main-deck,
-    .program-page-layout,
-    .sample-page-layout,
-    .wave-vector-layout,
-    .effects-page-layout {
+  .program-page-layout,
+  .sample-page-layout {
       grid-template-columns: 1fr;
-    }
-
-    .wave-vector-layout {
-      grid-template-areas:
-        "pad"
-        "lane"
-        "detail";
     }
 
     .workstation-side-buttons,
@@ -5565,67 +3600,23 @@
       position: static;
       max-height: none;
     }
-
-    .effects-chain-card,
-    .effects-insert-rack {
-      grid-column: auto;
-    }
-  }
-
-  @media (min-width: 1600px) {
-    .main-console-grid {
-      grid-template-columns: minmax(0, 1fr) minmax(520px, 620px);
-    }
-
-    .movable-console-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .primary-module-grid {
-      grid-template-columns: minmax(440px, 1.35fr) minmax(320px, 0.85fr) minmax(320px, 0.85fr);
-      grid-auto-flow: dense;
-    }
   }
 
   @media (max-width: 1180px) {
     .command-panel,
-    .main-console-grid,
-    .primary-module-grid,
-    .modulation-console-grid,
-    .movable-console-grid,
-    .workstation-top-bar,
-    .workstation-main-deck,
-    .workstation-program-layout,
-    .workstation-sample-layout,
-    .workstation-filteramp-layout,
-    .workstation-wavevector-layout,
-    .midi-panel,
-    .midi-panel-readout,
-    .midi-wireless-guide,
-    .drum-pad-panel,
-    .drum-pad-body {
-      grid-template-columns: 1fr;
-    }
-
-    .movable-panel-frame {
-      grid-column: auto;
-    }
-
-    .primary-module-grid > .osc-panel {
-      grid-row: auto;
-    }
-
-    .side-rack-grid {
+  .workstation-main-deck,
+  .midi-panel,
+  .midi-panel-readout,
+  .midi-wireless-guide,
+  .drum-pad-panel,
+  .drum-pad-body {
       grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 760px) {
-    .top-control-strip,
-    .workstation-touch-mode-strip,
     .sub-module-grid,
-    .filter-display-block,
-    .side-rack-grid {
+  .filter-display-block {
       grid-template-columns: 1fr;
     }
 
@@ -5641,156 +3632,39 @@
       padding: 0.7rem;
     }
 
-    .flex-preset-header,
-    .flex-preset-body,
-    .sample-preset-header,
-    .sample-preset-body,
-    .sample-preset-content {
-      grid-template-columns: 1fr;
-    }
-
-    .flex-preset-sidebar,
-    .sample-preset-sidebar {
-      grid-template-rows: auto auto auto;
-      border-right: 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .flex-library-list,
-    .sample-category-list {
-      max-height: 12rem;
-    }
-
-    .flex-preset-list,
-    .sample-preset-list {
-      max-height: 20rem;
-    }
-
-    .sample-layer-controls {
-      border-left: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
     .lfo-control-grid,
-    .wave-step-grid,
-    .effect-slot-header,
-    .effect-knob-grid,
-    .sample-knob-grid,
-    .sample-filter-knobs,
-    .sample-layer-select-grid,
-    .sample-slider-row {
+  .wave-step-grid,
+  .effect-slot-header,
+  .effect-knob-grid {
       grid-template-columns: 1fr;
-    }
-
-    .sample-slider-row strong {
-      text-align: left;
     }
 
     .workstation-page-header,
-    .workstation-card-header,
-    .workstation-mvp-panel-grid,
-    .workstation-placeholder-actions,
-    .workstation-osc-grid,
-    .filter-amp-visual-grid,
-    .filter-amp-envelope-grid,
-    .workstation-source-grid,
-    .workstation-noise-grid,
-    .workstation-envelope-graphs,
-    .workstation-filter-knobs,
-    .workstation-osc-knobs,
-    .workstation-env-knobs,
-    .modulation-page-grid,
-    .modulation-control-grid,
-    .modulation-knob-grid,
-    .wave-vector-mix-knobs,
-    .wave-vector-step-knobs,
-    .effects-page-layout,
-    .effects-add-row,
-    .effects-master-grid,
-    .effects-workstation-knobs,
-    .global-page-grid,
-    .global-audio-grid,
-    .global-keyboard-grid,
-    .global-engine-buttons,
-    .global-system-actions,
-    .workstation-performance-strip,
-    .performance-velocity-section,
-    .program-page-layout,
-    .program-row,
-    .program-row-load,
-    .program-list-heading,
-    .program-tool-grid,
-    .workstation-rack-actions,
-    .sample-page-layout,
-    .sample-page-search,
-    .sample-page-toggle-grid,
-    .sample-page-engine-grid,
-    .sample-page-knobs,
-    .midi-panel-actions {
+  .workstation-mvp-panel-grid,
+  .workstation-placeholder-actions,
+  .program-page-layout,
+  .program-row,
+  .program-row-load,
+  .program-tool-grid,
+  .sample-page-layout,
+  .sample-page-search,
+  .sample-page-toggle-grid,
+  .sample-page-knobs,
+  .midi-panel-actions {
       grid-template-columns: 1fr;
-    }
-
-    .performance-strip-section {
-      flex-wrap: wrap;
-    }
-
-    .wave-vector-layout {
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "pad"
-        "lane"
-        "detail";
-    }
-
-    .workstation-wave-lane {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .effects-chain-card,
-    .effects-insert-rack {
-      grid-column: auto;
-    }
-
-    .workstation-subtabs,
-    .workstation-tabs {
-      justify-content: flex-start;
     }
 
     .drum-pad-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    .workstation-routing-row div {
-      justify-content: flex-start;
-    }
-
     .workstation-topbar {
       grid-template-columns: 1fr;
-    }
-
-    .workstation-touch-mode-strip {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .workstation-tabs,
-    .workstation-subtabs {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      padding-bottom: 0.15rem;
-    }
-
-    .workstation-tab,
-    .workstation-subtab {
-      flex: 0 0 auto;
     }
 
     .workstation-breadcrumb {
       overflow-x: auto;
       flex-wrap: nowrap;
-    }
-
-    .workstation-soft-keys {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .workstation-status-bar {
@@ -5848,31 +3722,15 @@
 
   @media (max-width: 440px) {
     .sub-controls,
-    .knob-grid-four,
-    .knob-grid-filter,
-    .env-knob-grid,
-    .sample-engine-mode,
-    .sample-page-toggle-grid,
-    .sample-page-engine-grid,
-    .sample-page-knobs,
-    .workstation-mode-panel,
-    .workstation-tabs,
-    .workstation-side-buttons,
-    .workstation-parameter-rack,
-    .drum-pad-grid {
+  .knob-grid-four,
+  .knob-grid-filter,
+  .env-knob-grid,
+  .sample-page-toggle-grid,
+  .sample-page-knobs,
+  .workstation-side-buttons,
+  .workstation-parameter-rack,
+  .drum-pad-grid {
       grid-template-columns: 1fr;
-    }
-
-    .brand-plate {
-      align-items: flex-start;
-    }
-
-    .workstation-soft-keys {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .workstation-touch-mode-strip {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
@@ -6023,8 +3881,7 @@
     font-weight: 900;
   }
 
-  .nautilus-brand-readout .brand-name,
-  .nautilus-brand-readout .brand-subtitle {
+  .nautilus-brand-readout .brand-name {
     color: #f4fbfd;
     font-size: 1rem;
     font-weight: 950;
@@ -6040,80 +3897,6 @@
     font-weight: 800;
   }
 
-  .nautilus-knob-bank {
-    grid-area: knobs;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.46rem;
-    align-items: start;
-    min-width: 0;
-  }
-
-  .nautilus-panel-knob {
-    display: grid;
-    justify-items: center;
-    gap: 0.22rem;
-    min-width: 0;
-    color: #dbe4e6;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    text-align: center;
-    text-transform: uppercase;
-  }
-
-  .nautilus-panel-knob span {
-    color: #c6ccd2;
-    font-size: 0.7rem;
-    font-weight: 900;
-  }
-
-  .nautilus-panel-knob i {
-    position: relative;
-    display: block;
-    width: clamp(2rem, 4.2vw, 3rem);
-    aspect-ratio: 1;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 999px;
-    background:
-      radial-gradient(circle at 38% 32%, rgba(255, 255, 255, 0.22), transparent 18%),
-      radial-gradient(circle at 50% 58%, #343b42 0 44%, #171b20 45% 100%);
-    box-shadow:
-      0 0.28rem 0.72rem rgba(0, 0, 0, 0.55),
-      inset 0 1px 1px rgba(255, 255, 255, 0.16);
-  }
-
-  .nautilus-panel-knob i::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 15%;
-    width: 0.14rem;
-    height: 37%;
-    border-radius: 999px;
-    background: #eef4fa;
-    transform: translateX(-50%);
-    box-shadow: 0 0 7px rgba(255, 255, 255, 0.42);
-  }
-
-  .nautilus-panel-knob strong {
-    max-width: 100%;
-    overflow: hidden;
-    color: #cfd9dd;
-    font-size: 0.58rem;
-    font-weight: 900;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .nautilus-utility-buttons {
-    grid-area: util;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.44rem;
-    align-items: end;
-    min-width: 0;
-  }
-
-  .nautilus-mini-button,
   .engine-mode-button {
     min-width: 0;
     min-height: 2rem;
@@ -6133,15 +3916,12 @@
       inset 0 -1px 0 rgba(0, 0, 0, 0.72);
   }
 
-  .nautilus-mini-button:hover,
   .engine-mode-button:hover,
-  .nautilus-mini-button:focus-visible,
   .engine-mode-button:focus-visible {
     border-color: rgba(185, 255, 232, 0.58);
     color: #ffffff;
   }
 
-  .nautilus-mini-button.is-danger,
   .nautilus-panic-button {
     border-color: rgba(66, 198, 255, 0.7);
     color: #ffffff;
@@ -6185,8 +3965,7 @@
     z-index: 1;
   }
 
-  .nautilus-touchview-top,
-  .nautilus-touchview-footer {
+  .nautilus-touchview-top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 0.45rem;
@@ -6318,21 +4097,6 @@
     grid-column: 2;
   }
 
-  .nautilus-touchview-footer {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .nautilus-touchview-footer button {
-    min-height: 1.5rem;
-    border: 1px solid rgba(188, 197, 206, 0.2);
-    border-radius: 2px;
-    background: #11161b;
-    color: #e8edf0;
-    font: inherit;
-    font-size: 0.58rem;
-    text-transform: uppercase;
-  }
-
   .nautilus-right-controls {
     display: grid;
     grid-template-columns: minmax(180px, 0.72fr) minmax(210px, 0.86fr) minmax(230px, 0.9fr);
@@ -6346,63 +4110,6 @@
   .nautilus-right-controls .nautilus-brand-readout {
     grid-area: brand;
     align-self: stretch;
-  }
-
-  .nautilus-encoder-area {
-    grid-area: encoder;
-    display: grid;
-    justify-items: center;
-    gap: 0.42rem;
-  }
-
-  .nautilus-encoder {
-    width: clamp(4.6rem, 7vw, 5.6rem);
-    aspect-ratio: 1;
-    border: 0.62rem solid #242a31;
-    border-radius: 999px;
-    background:
-      radial-gradient(circle at 38% 30%, rgba(255, 255, 255, 0.18), transparent 24%),
-      radial-gradient(circle, #31373e 0 58%, #14181d 59% 100%);
-    box-shadow:
-      0 0.45rem 1rem rgba(0, 0, 0, 0.52),
-      inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  }
-
-  .nautilus-inc-dec,
-  .nautilus-enter-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.28rem;
-    width: min(8rem, 100%);
-  }
-
-  .nautilus-inc-dec button,
-  .nautilus-enter-row button {
-    min-height: 1.55rem;
-    border: 1px solid rgba(188, 197, 206, 0.26);
-    border-radius: 3px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.2)),
-      #1b2027;
-    color: #eef6f7;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.7rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  .nautilus-quick-access {
-    grid-area: quick;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.52rem;
-    align-content: center;
-    min-width: 0;
-  }
-
-  .nautilus-quick-access .nautilus-mini-button:first-child,
-  .nautilus-quick-access .nautilus-mini-button:nth-child(2) {
-    grid-column: span 1;
   }
 
   .nautilus-system-strip {
@@ -6470,14 +4177,6 @@
     min-width: 0;
   }
 
-  .workstation-side-title {
-    color: var(--ws-lcd-text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
   .workstation-button-led {
     width: 0.48rem;
     aspect-ratio: 1;
@@ -6537,24 +4236,6 @@
     padding-bottom: 0.7rem;
   }
 
-  .program-page .workstation-tab {
-    min-width: 7.2rem;
-    min-height: 2.22rem;
-    border-color: rgba(188, 197, 206, 0.24);
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(0, 0, 0, 0.24)),
-      #1a2027;
-    color: #b9c7c9;
-  }
-
-  .program-page .workstation-tab.is-active {
-    border-color: rgba(185, 255, 232, 0.68);
-    background:
-      linear-gradient(180deg, rgba(81, 245, 198, 0.22), rgba(0, 0, 0, 0.18)),
-      #173a31;
-    color: #eafff9;
-  }
-
   .program-lcd-screen {
     background:
       repeating-linear-gradient(180deg, rgba(185, 255, 232, 0.04) 0 1px, transparent 1px 4px),
@@ -6602,41 +4283,6 @@
     color: var(--ws-lcd-text);
   }
 
-  .nautilus-rack-panel {
-    display: grid;
-    gap: 0.64rem;
-    min-width: 0;
-    border: 1px solid rgba(0, 0, 0, 0.46);
-    border-radius: 6px;
-    background: #0b0f14;
-    padding: 0.65rem;
-  }
-
-  .nautilus-rack-lcd {
-    display: grid;
-    gap: 0.16rem;
-    min-width: 0;
-    border: 1px solid rgba(81, 245, 198, 0.16);
-    border-radius: 4px;
-    background: rgba(7, 18, 15, 0.82);
-    color: var(--ws-lcd-dim);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 900;
-    padding: 0.45rem;
-    text-transform: uppercase;
-  }
-
-  .nautilus-rack-lcd strong {
-    color: var(--ws-lcd-text);
-    font-size: 0.82rem;
-  }
-
-  .nautilus-rack-lcd em {
-    color: #93d9c8;
-    font-style: normal;
-  }
-
   .nautilus-rack-knob-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6667,19 +4313,6 @@
     color: #fff6ff;
     display: grid;
     place-items: center;
-  }
-
-  .nautilus-rack-status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    align-items: center;
-    justify-content: space-between;
-    color: var(--ws-lcd-dim);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.62rem;
-    font-weight: 900;
-    text-transform: uppercase;
   }
 
   @media (max-width: 1180px) {
@@ -6714,8 +4347,6 @@
       writing-mode: horizontal-tb;
     }
 
-    .nautilus-knob-bank,
-    .nautilus-utility-buttons,
     .nautilus-setlist-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -6737,20 +4368,13 @@
       grid-template-columns: 1fr;
     }
 
-    .program-page .workstation-tab {
-      min-width: 6rem;
-    }
-
     .program-list-frame {
       height: clamp(18rem, 58vh, 28rem);
     }
   }
 
   @media (max-width: 440px) {
-    .nautilus-knob-bank,
-    .nautilus-utility-buttons,
-    .nautilus-setlist-grid,
-    .nautilus-quick-access {
+    .nautilus-setlist-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
@@ -6829,13 +4453,11 @@
   }
 
   .nautilus-brand-readout,
-  .workstation-program-lcd,
   .workstation-lcd-frame,
   .workstation-lcd-bezel,
   .workstation-page-container,
   .workstation-lcd-page,
-  .workstation-page-panel,
-  .nautilus-rack-panel {
+  .workstation-page-panel {
     border-color: rgba(55, 217, 255, 0.42);
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.08)),
@@ -6849,7 +4471,6 @@
   .workstation-lcd-screen,
   .program-lcd-screen,
   .nautilus-touchview,
-  .nautilus-rack-lcd,
   .nautilus-current-program,
   .workstation-breadcrumb,
   .workstation-status-bar,
@@ -6874,7 +4495,6 @@
 
   .panel-title,
   .control-label,
-  .workstation-side-title,
   .nautilus-rack-header,
   .touch-lcd-title span,
   .program-category,
@@ -6884,7 +4504,6 @@
   }
 
   .brand-name,
-  .brand-subtitle,
   .touch-lcd-title h2,
   .program-name,
   .workstation-page-panel h2 {
@@ -6903,14 +4522,7 @@
 
   .soft-button,
   .workstation-side-button,
-  .workstation-tab,
-  .workstation-subtab,
-  .workstation-soft-key,
-  .touch-mode-button,
   .engine-mode-button,
-  .nautilus-mini-button,
-  .nautilus-inc-dec button,
-  .nautilus-enter-row button,
   .program-load-button {
     border-color: rgba(53, 217, 255, 0.48);
     background:
@@ -6926,9 +4538,6 @@
   .workstation-side-button:hover,
   .workstation-side-button.is-active,
   .workstation-side-button[aria-selected="true"],
-  .workstation-tab.is-active,
-  .workstation-tab[aria-selected="true"],
-  .workstation-subtab.is-active,
   .engine-mode-button.is-active,
   .engine-mode-button[aria-pressed="true"],
   .nautilus-setlist-slot.is-active,
@@ -6981,7 +4590,6 @@
     color: #2b1b31;
   }
 
-  .nautilus-panel-knob i,
   .knob-face,
   .knob-dial {
     border-color: rgba(130, 104, 128, 0.38);
@@ -6993,16 +4601,8 @@
       inset 0 1px 0 rgba(255, 255, 255, 0.58);
   }
 
-  .knob-indicator,
-  .nautilus-panel-knob i::after {
+  .knob-indicator {
     background: #17101c;
-  }
-
-  .nautilus-encoder {
-    border-color: #c8bdd0;
-    background:
-      radial-gradient(circle at 42% 28%, rgba(255, 255, 255, 0.36), transparent 24%),
-      radial-gradient(circle, #d7d0dc 0 55%, #867a90 56% 100%);
   }
 
   .nautilus-setlist-slot {
@@ -7012,7 +4612,6 @@
   }
 
   .nautilus-panic-button,
-  .panic-button,
   .soft-button.is-danger,
   .global-hardware-button.is-danger {
     border-color: rgba(53, 217, 255, 0.78);
@@ -7241,39 +4840,6 @@
     color: #c1c1c8;
   }
 
-  .program-page .workstation-tab,
-  .workstation-tab,
-  .workstation-subtab,
-  .workstation-soft-key,
-  .nautilus-touchview-footer button {
-    border-color: rgba(255, 255, 255, 0.14);
-    border-radius: 2px;
-    background:
-      linear-gradient(180deg, #2c2c37, #14141c);
-    color: #cfcfd5;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.62);
-  }
-
-  .program-page .workstation-tab.is-active,
-  .workstation-tab.is-active,
-  .workstation-tab[aria-selected="true"],
-  .workstation-soft-key.is-active {
-    border-color: rgba(199, 217, 104, 0.64);
-    background:
-      linear-gradient(180deg, #b8c85f, #8d9a3c);
-    color: #111217;
-  }
-
-  .program-list-heading {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    background:
-      linear-gradient(180deg, #15151c, #09090d);
-    margin: -0.15rem -0.15rem 0;
-    padding: 0.42rem;
-  }
-
   .program-list {
     gap: 0.34rem;
     padding: 0.1rem 0.2rem 0.2rem 0.05rem;
@@ -7377,13 +4943,6 @@
     box-shadow:
       inset 0 0 0 1px rgba(0, 0, 0, 0.74),
       0 0 0 2px rgba(196, 211, 103, 0.44);
-  }
-
-  .nautilus-touchview-footer {
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-    background: #060609;
-    margin: 0 -0.05rem -0.05rem;
-    padding-top: 0.28rem;
   }
 
   .keyboard-performance-surface {
@@ -7643,17 +5202,6 @@
     background: linear-gradient(180deg, #aa8e34, #756122) !important;
   }
 
-  .program-delete-button {
-    position: absolute;
-    top: 0.22rem;
-    right: 0.22rem;
-    min-height: 1.1rem;
-    padding: 0 0.34rem;
-    border-radius: 2px;
-    font-size: 0.52rem;
-    line-height: 1;
-  }
-
   .program-list .effects-empty {
     grid-column: 1 / -1;
   }
@@ -7846,11 +5394,6 @@
     padding: 0.5rem;
   }
 
-  .workstation-left-stack .nautilus-rack-panel {
-    gap: 0.5rem;
-    padding: 0.52rem;
-  }
-
   .workstation-left-stack .nautilus-rack-knob-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
@@ -7861,9 +5404,7 @@
   }
 
   .workstation-left-stack .knob-label,
-  .workstation-left-stack .knob-value,
-  .workstation-left-stack .nautilus-rack-lcd,
-  .workstation-left-stack .nautilus-rack-status {
+  .workstation-left-stack .knob-value {
     font-size: 0.56rem;
   }
 
@@ -8341,243 +5882,6 @@
     }
   }
 
-  .nautilus-touchview {
-    grid-template-rows: auto auto minmax(0, 1fr);
-    height: clamp(16rem, 23vw, 21rem);
-    max-height: clamp(16rem, 23vw, 21rem);
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .nautilus-inspired-top {
-    --topbar-panel-height: clamp(16rem, 23vw, 21rem);
-    align-items: start;
-    grid-template-columns: minmax(430px, 0.92fr) minmax(520px, 1.08fr) minmax(430px, 0.92fr);
-  }
-
-  .nautilus-left-controls,
-  .nautilus-right-controls,
-  .nautilus-touchview {
-    height: var(--topbar-panel-height);
-    max-height: var(--topbar-panel-height);
-  }
-
-  .nautilus-left-controls {
-    align-items: stretch;
-    min-height: 0;
-  }
-
-  .nautilus-right-controls {
-    grid-template-columns: minmax(170px, 0.72fr) minmax(210px, 1fr);
-    grid-template-rows: minmax(4.4rem, auto) auto minmax(0, 1fr);
-    grid-template-areas:
-      "brand brand"
-      "system mode"
-      "meter meter";
-    align-items: stretch;
-    align-content: start;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .nautilus-right-controls .nautilus-brand-readout {
-    grid-area: brand;
-    align-self: stretch;
-    min-height: 0;
-    overflow: hidden;
-    padding: 0.54rem 0.62rem;
-  }
-
-  .nautilus-right-controls .nautilus-brand-readout .brand-mark {
-    width: 2.65rem;
-    height: 2.65rem;
-  }
-
-  .nautilus-right-controls .nautilus-brand-readout .brand-name,
-  .nautilus-right-controls .nautilus-brand-readout .brand-subtitle {
-    font-size: clamp(0.72rem, 1vw, 0.96rem);
-    line-height: 0.98;
-  }
-
-  .nautilus-right-controls .nautilus-brand-readout small {
-    margin-top: 0.2rem;
-    font-size: clamp(0.56rem, 0.72vw, 0.68rem);
-    line-height: 1.1;
-  }
-
-  .nautilus-right-controls .nautilus-system-strip,
-  .nautilus-right-controls .workstation-engine-mode-strip,
-  .nautilus-right-controls .nautilus-meter-wrap {
-    min-height: 0;
-  }
-
-  .nautilus-right-controls .nautilus-meter-wrap {
-    align-self: stretch;
-    overflow: hidden;
-  }
-
-  .nautilus-left-controls .drum-pad-panel {
-    grid-template-rows: auto minmax(0, 1fr);
-    gap: 0.4rem;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    overflow: hidden;
-    padding: 0.44rem;
-  }
-
-  .nautilus-left-controls .drum-pad-header {
-    min-height: 2.45rem;
-    padding: 0.36rem 0.44rem;
-  }
-
-  .nautilus-left-controls .drum-pad-header span {
-    font-size: 0.54rem;
-  }
-
-  .nautilus-left-controls .drum-pad-header strong {
-    margin-top: 0.08rem;
-    font-size: 0.68rem;
-  }
-
-  .nautilus-left-controls .drum-pad-status {
-    font-size: 0.5rem;
-    padding: 0.22rem 0.36rem;
-  }
-
-  .nautilus-left-controls .drum-pad-body {
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  .nautilus-left-controls .drum-pad-grid {
-    grid-template-rows: repeat(4, minmax(0, 1fr));
-    gap: 0.28rem;
-    height: 100%;
-    min-height: 0;
-    padding: 0.32rem;
-  }
-
-  .nautilus-left-controls .drum-pad {
-    aspect-ratio: auto;
-    height: 100%;
-    min-height: 0;
-    border-width: 2px;
-    padding: 0.28rem;
-  }
-
-  .nautilus-left-controls .drum-pad::before {
-    inset: 0.18rem;
-  }
-
-  .nautilus-left-controls .drum-pad::after {
-    inset: auto 0.22rem 0.18rem;
-    height: 0.14rem;
-  }
-
-  .nautilus-left-controls .drum-pad-corner {
-    top: 0.16rem;
-    right: 0.16rem;
-    width: 0.56rem;
-    height: 0.56rem;
-    border-width: 2px;
-  }
-
-  .nautilus-left-controls .drum-pad-number {
-    top: 0.2rem;
-    left: 0.24rem;
-    font-size: 0.5rem;
-    padding: 0.1rem 0.14rem;
-  }
-
-  .nautilus-left-controls .drum-pad strong {
-    left: 0.3rem;
-    right: 0.3rem;
-    bottom: 0.36rem;
-    font-size: clamp(0.44rem, 0.5vw, 0.58rem);
-  }
-
-  .nautilus-setlist-grid {
-    grid-template-columns: repeat(4, minmax(7.2rem, 1fr));
-    grid-auto-rows: minmax(3.1rem, auto);
-    align-content: start;
-    min-height: 0;
-    max-height: 100%;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding: 0.04rem 0.12rem 0.08rem 0;
-    overscroll-behavior: contain;
-    scrollbar-color: rgba(200, 201, 208, 0.72) rgba(8, 8, 12, 0.88);
-  }
-
-  .nautilus-setlist-slot {
-    min-width: 0;
-    min-height: 3.1rem;
-  }
-
-  .nautilus-setlist-empty {
-    grid-column: 1 / -1;
-    min-height: 3rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
-    background: linear-gradient(180deg, #2b2d36, #15161c);
-    color: rgba(255, 255, 255, 0.78);
-    display: grid;
-    place-items: center;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.65rem;
-    font-weight: 900;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 1280px) {
-    .nautilus-setlist-grid {
-      grid-template-columns: repeat(3, minmax(7rem, 1fr));
-    }
-  }
-
-  @media (max-width: 900px) {
-    .nautilus-inspired-top {
-      --topbar-panel-height: clamp(15rem, 52vw, 20rem);
-    }
-
-    .nautilus-touchview {
-      height: clamp(15rem, 52vw, 20rem);
-      max-height: clamp(15rem, 52vw, 20rem);
-    }
-
-    .nautilus-right-controls {
-      height: auto;
-      max-height: none;
-      overflow: visible;
-    }
-
-    .nautilus-setlist-grid {
-      grid-template-columns: repeat(2, minmax(7rem, 1fr));
-    }
-  }
-
-  @media (max-width: 540px) {
-    .nautilus-left-controls {
-      height: auto;
-      max-height: none;
-    }
-
-    .nautilus-left-controls .drum-pad-panel {
-      height: auto;
-      max-height: none;
-    }
-
-    .nautilus-left-controls .drum-pad {
-      aspect-ratio: 1;
-      min-height: 3.25rem;
-    }
-
-    .nautilus-setlist-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
   .workstation-slider-rack {
     gap: 0.78rem;
     border-color: rgba(88, 54, 86, 0.28);
@@ -8585,95 +5889,6 @@
       radial-gradient(circle at 20% 8%, rgba(255, 255, 255, 0.5), transparent 11rem),
       linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.04)),
       #e9aed3;
-  }
-
-  .workstation-workspace-grid {
-    align-items: stretch;
-  }
-
-  .workstation-left-stack,
-  .workstation-lcd-frame,
-  .workstation-page-container,
-  .workstation-slider-rack {
-    align-self: stretch;
-    height: 100%;
-  }
-
-  .workstation-lcd-frame,
-  .workstation-page-container {
-    display: grid;
-    min-height: 100%;
-  }
-
-  .workstation-page-container > .workstation-page-panel,
-  .workstation-page-container > .program-page,
-  .workstation-page-container > .sample-page,
-  .workstation-page-container > .workstation-page-grid {
-    min-height: 100%;
-  }
-
-  .workstation-slider-rack {
-    max-height: none;
-  }
-
-  @media (min-width: 1101px) {
-    .workstation-workspace-grid {
-      --workstation-main-panel-height: clamp(25.75rem, 31.8vw, 27.25rem);
-      align-items: start;
-    }
-
-    .workstation-left-stack,
-    .workstation-lcd-frame,
-    .workstation-page-container,
-    .workstation-slider-rack {
-      align-self: start;
-      height: var(--workstation-main-panel-height);
-      min-height: 0;
-      max-height: var(--workstation-main-panel-height);
-    }
-
-    .workstation-page-container > .workstation-page-panel,
-    .workstation-page-container > .program-page,
-    .workstation-page-container > .sample-page,
-    .workstation-page-container > .workstation-page-grid {
-      min-height: 0;
-      max-height: 100%;
-      overflow: auto;
-    }
-
-    .workstation-slider-rack {
-      overflow: auto;
-    }
-
-    .workstation-left-stack {
-      overflow: auto;
-    }
-
-    .program-page {
-      display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-      overflow: hidden;
-    }
-
-    .program-page-layout {
-      min-height: 0;
-      overflow: hidden;
-    }
-
-    .program-bank-buttons,
-    .program-list-frame,
-    .program-page-rack {
-      align-self: stretch;
-      height: 100%;
-      min-height: 0;
-      max-height: 100%;
-    }
-
-    .program-list-frame .workstation-lcd-bezel,
-    .program-list-frame .workstation-lcd-screen {
-      height: 100%;
-      min-height: 0;
-    }
   }
 
   .workstation-slider-section {
@@ -8843,31 +6058,673 @@
     }
   }
 
+  .workstation-shell {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    gap: 0.65rem;
+    width: 100%;
+    padding: clamp(0.45rem, 1vw, 0.9rem);
+  }
+
+  .workstation-console,
+  .workstation-edit-area {
+    display: grid;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .workstation-edit-area[hidden],
+  .workstation-lower-panel-frame[hidden],
+  .nautilus-right-controls[hidden],
+  .nautilus-mobile-programs {
+    display: none;
+  }
+
+  .workstation-edit-toggle,
+  .workstation-system-toggle {
+    min-height: 44px;
+  }
+
+  .workstation-page-container {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: #98758e #18131c;
+    min-height: 0;
+    container-type: inline-size;
+  }
+
+  .workstation-page-container > :is(.workstation-page-panel, .sample-page, .program-page, .workstation-page-grid) {
+    min-width: 0;
+    min-height: 100%;
+  }
+
+  .workstation-left-stack .nautilus-rack-knob-grid {
+    display: grid;
+  }
+
+  .workstation-side-button span {
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .vector-pad {
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .vector-pad > * {
+    pointer-events: none;
+  }
+
+  .nautilus-inspired-top {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.25fr) minmax(0, 0.95fr);
+    min-height: 0;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.55rem;
+  }
+
+  .nautilus-right-controls {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "brand" "system" "mode" "meter";
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    gap: 0.32rem;
+    padding: 0.5rem;
+  }
+
+  .nautilus-right-controls .nautilus-brand-readout {
+    padding: 0.27rem 0.48rem;
+  }
+
+  .nautilus-right-controls .brand-mark {
+    width: 1.8rem;
+    height: 1.8rem;
+    font-size: 0.62rem;
+  }
+
+  .nautilus-right-controls .brand-name {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: clamp(0.71rem, 1.05vw, 1rem);
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    color: #2a1832;
+  }
+
+  .nautilus-system-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.35rem;
+  }
+
+  .nautilus-system-strip label,
+  .keyboard-panel :is(.control-label, .panel-title),
+  .keyboard-navigation {
+    color: #342039;
+  }
+
+  .nautilus-system-strip :is(.panel-input, .performance-button, .nautilus-panic-button) {
+    min-width: 0;
+    min-height: 2rem;
+    padding: 0.18rem 0.3rem;
+    font-size: 0.66rem;
+  }
+
+  .nautilus-system-strip .nautilus-panic-button {
+    grid-column: auto;
+    background: #321a2a;
+    border-color: #cd8eaf;
+    color: #fff5fa;
+  }
+
+  .nautilus-system-strip .performance-button[aria-pressed="true"] {
+    background: #145641;
+    border-color: #8bedd0;
+    color: #fff;
+  }
+
+  .nautilus-right-controls .workstation-engine-mode-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nautilus-right-controls .engine-mode-button {
+    min-height: 2rem;
+    padding: 0.18rem;
+  }
+
+  .nautilus-meter-wrap .level-meter {
+    min-height: 0;
+    padding: 0.36rem 0.44rem;
+  }
+
+  .nautilus-touchview {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .nautilus-touchview-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  .nautilus-current-program {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.3rem 0.4rem;
+  }
+
+  .nautilus-current-program h2,
+  .nautilus-current-program p {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .nautilus-current-program p {
+    color: #ffe3ad;
+  }
+
+  .nautilus-bank-select,
+  .nautilus-mobile-programs {
+    min-width: 0;
+    min-height: 2rem;
+    border: 1px solid #a1a6ba;
+    border-radius: 0.24rem;
+    background: #171722;
+    color: #fffbff;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .nautilus-setlist-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(2.75rem, auto);
+    min-height: 0;
+    max-height: 10rem;
+    padding: 0.12rem;
+    overscroll-behavior: contain;
+  }
+
+  .nautilus-setlist-slot {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 2.75rem;
+  }
+
+  .nautilus-setlist-slot strong,
+  .nautilus-setlist-slot em {
+    grid-column: 1;
+  }
+
+  .nautilus-setlist-slot strong {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .nautilus-setlist-slot em {
+    color: #fff;
+  }
+
+  .nautilus-setlist-empty {
+    grid-column: 1 / -1;
+    padding: 0.6rem;
+    color: #fff;
+  }
+
+  .nautilus-left-controls {
+    grid-template-columns: minmax(2.75rem, 3.4rem) minmax(0, 1fr);
+    grid-template-areas: "fader drum";
+    gap: 0.45rem;
+    padding: 0.5rem;
+  }
+
+  .nautilus-left-controls .drum-pad-panel {
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    padding: 0.38rem;
+  }
+
+  .nautilus-left-controls .drum-pad-header {
+    min-height: 0;
+    padding: 0.28rem;
+    gap: 0.15rem;
+  }
+
+  .nautilus-left-controls .drum-pad-header strong,
+  .nautilus-left-controls .drum-pad-header span {
+    font-size: 0.64rem;
+    margin: 0;
+  }
+
+  .nautilus-left-controls .drum-pad-header > div {
+    min-width: 0;
+  }
+
+  .nautilus-left-controls .drum-pad-header .drum-pad-status {
+    min-width: 0;
+    padding: 0.18rem 0.28rem;
+    font-size: 0.55rem;
+  }
+
+  .nautilus-left-controls .nautilus-master-fader,
+  .nautilus-left-controls .nautilus-master-fader strong {
+    color: #342039;
+  }
+
+  .nautilus-left-controls .drum-pad-grid {
+    grid-template-columns: repeat(4, minmax(2rem, 1fr));
+    grid-template-rows: repeat(4, minmax(2rem, 1fr));
+    gap: 0.26rem;
+    padding: 0.28rem;
+  }
+
+  .nautilus-left-controls .drum-pad {
+    aspect-ratio: auto;
+    min-height: 2rem;
+    height: 100%;
+    border-width: 2px;
+    padding: 0.22rem;
+  }
+
+  .nautilus-left-controls .drum-pad::before {
+    inset: 0.16rem;
+  }
+
+  .nautilus-left-controls .drum-pad-corner {
+    top: 0.14rem;
+    right: 0.14rem;
+    width: 0.48rem;
+    height: 0.48rem;
+    border-width: 1px;
+  }
+
+  .nautilus-left-controls .drum-pad-number {
+    top: 0.16rem;
+    left: 0.22rem;
+    font-size: 0.53rem;
+    padding: 0.08rem 0.12rem;
+  }
+
+  .nautilus-left-controls .drum-pad strong {
+    left: 0.3rem;
+    right: 0.3rem;
+    bottom: 0.28rem;
+    font-size: clamp(0.52rem, 0.62vw, 0.68rem);
+  }
+
+  .workstation-keybed-frame > .keyboard-panel {
+    gap: 0.36rem;
+    padding: 0.45rem;
+    background: linear-gradient(180deg, #f5d4e9, #d294bd);
+  }
+
+  .keyboard-panel > div:first-child,
+  .keyboard-panel > div:first-child > div {
+    gap: 0.34rem;
+  }
+
+  .keyboard-navigation,
+  .keyboard-navigation label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.22rem 0.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .keyboard-navigation label {
+    flex: 1 1 11rem;
+  }
+
+  .keyboard-navigation input {
+    flex: 1 1 5rem;
+    min-width: 0;
+    accent-color: #63374e;
+  }
+
+  .keyboard-scroll {
+    overflow-x: auto;
+    min-width: 0;
+    min-height: 0;
+    scrollbar-color: #805471 #ebc7dd;
+    scrollbar-width: thin;
+  }
+
   .keyboard-bed {
-    --keyboard-bed-height: clamp(13.8rem, 18vw, 16.5rem);
+    --keyboard-bed-height: clamp(6.25rem, 12.5dvh, 10rem);
+    min-width: max-content;
+    width: 100%;
     align-items: flex-start;
     height: var(--keyboard-bed-height);
     min-height: var(--keyboard-bed-height);
-    padding-bottom: 0.55rem;
+    overflow: hidden;
+    padding-bottom: 0.4rem;
   }
 
   .keyboard-key.is-white {
-    height: calc(var(--keyboard-bed-height) - 1.1rem);
+    height: calc(var(--keyboard-bed-height) - 1rem);
   }
 
   .keyboard-key.is-black {
-    height: calc((var(--keyboard-bed-height) - 1.1rem) * 0.72);
+    height: calc((var(--keyboard-bed-height) - 1rem) * 0.72);
   }
 
-  @media (max-width: 900px) {
-    .keyboard-bed {
-      --keyboard-bed-height: clamp(12rem, 34vw, 15rem);
+  .keyboard-key:focus-visible {
+    z-index: 2;
+    outline: 2px solid #147b81;
+    outline-offset: -3px;
+  }
+
+  .keyboard-key.is-black:focus-visible {
+    outline-color: #7ff6ff;
+  }
+
+  .keyboard-shortcut-label {
+    font-size: 0.68rem;
+    text-shadow: none;
+  }
+
+  .keyboard-key.is-white .keyboard-shortcut-label {
+    color: #2c495b;
+  }
+
+  .keyboard-key.is-black .keyboard-shortcut-label {
+    color: #9ef5fc;
+  }
+
+  .keyboard-performance-surface .pitch-mod-wheels {
+    min-height: 0;
+    align-self: stretch;
+    padding: 0.25rem;
+  }
+
+  .keyboard-performance-surface .performance-wheel {
+    grid-template-rows: auto minmax(0, 1fr) 0;
+    gap: 0.22rem;
+  }
+
+  .keyboard-performance-surface .performance-wheel-rail {
+    width: 1.85rem;
+    min-height: 0;
+  }
+
+  .program-page .program-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  }
+
+  .program-page .program-name {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+
+  .program-setlist-search::placeholder {
+    opacity: 1;
+    color: #a0adba;
+  }
+
+  @container (max-width: 50rem) {
+    .program-page .program-page-layout {
+      grid-template-columns: minmax(8rem, 0.4fr) minmax(0, 1fr);
+    }
+
+    .program-page .program-page-rack {
+      grid-column: 1 / -1;
     }
   }
 
-  @media (max-width: 540px) {
+  @container (max-width: 42rem) {
+    .program-page .program-setlist-topbar {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .program-page .program-setlist-topbar > span {
+      display: none;
+    }
+
+    .program-page .program-setlist-search {
+      width: 100%;
+      max-width: none;
+    }
+  }
+
+  @container (max-width: 34rem) {
+    .program-page .program-page-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 1101px) {
+    .workstation-console {
+      grid-template: "header" auto "editor" minmax(12rem, 1fr) "keys" auto / minmax(0, 1fr);
+      height: max(43.5rem, calc(100dvh - 1.5rem - 2 * clamp(0.45rem, 1vw, 0.9rem)));
+    }
+
+    .workstation-topbar {
+      grid-area: header;
+    }
+
+    .workstation-lower-panel-frame .midi-panel {
+      grid-template-columns: minmax(0, 0.64fr) minmax(0, 1fr) minmax(0, 0.92fr) minmax(0, 0.7fr) minmax(0, 1fr);
+    }
+
+    .midi-panel-actions .performance-button {
+      min-width: 0;
+      padding-inline: 0.28rem;
+    }
+
+    .workstation-edit-area {
+      grid-area: editor;
+      grid-template-rows: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    .workstation-keybed-frame {
+      grid-area: keys;
+      z-index: 2;
+    }
+
+    .workstation-workspace-grid {
+      grid-template-columns: minmax(9rem, 0.19fr) minmax(0, 1fr) minmax(11.5rem, 0.38fr);
+      grid-template-rows: minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .workstation-workspace-grid > * {
+      min-height: 0;
+      max-height: none;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .workstation-left-stack .workstation-parameter-rack {
+      grid-template-columns: 1fr;
+    }
+
+    .workstation-left-stack .nautilus-rack-knob-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .keyboard-performance-surface {
+      grid-template-columns: minmax(5.1rem, 7rem) minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .workstation-shell {
+      padding: 0.45rem;
+    }
+
+    .nautilus-inspired-top {
+      display: contents;
+    }
+
+    .workstation-console {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nautilus-touchview,
+    .nautilus-left-controls,
+    .workstation-keybed-frame,
+    .nautilus-right-controls,
+    .workstation-edit-area {
+      grid-column: 1 / -1;
+    }
+
+    .nautilus-touchview {
+      order: 0;
+    }
+
+    .nautilus-left-controls {
+      order: 1;
+    }
+
+    .workstation-keybed-frame {
+      order: 2;
+    }
+
+    .workstation-system-toggle,
+    .workstation-edit-toggle {
+      order: 3;
+    }
+
+    .nautilus-right-controls {
+      order: 4;
+    }
+
+    .workstation-edit-area {
+      order: 5;
+    }
+
+    .nautilus-right-controls {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas: "brand brand" "system system" "mode meter";
+      grid-template-rows: auto auto auto;
+    }
+
+    .nautilus-system-strip .nautilus-panic-button,
+    .nautilus-system-strip .performance-button,
+    .nautilus-mobile-programs {
+      min-height: 2.75rem;
+    }
+
+    .nautilus-touchview {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      grid-template-rows: auto auto;
+    }
+
+    .nautilus-touchview-top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nautilus-current-program {
+      display: none;
+    }
+
+    .nautilus-current-program:has([role="status"]) {
+      display: block;
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .nautilus-current-program p {
+      margin: 0;
+    }
+
+    .nautilus-mobile-programs {
+      display: block;
+      width: 100%;
+      align-self: end;
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .nautilus-setlist-grid,
+    .nautilus-meter-wrap :is(.level-meter-subreadout, .level-meter-lines) {
+      display: none;
+    }
+
+    .nautilus-left-controls .drum-pad-header {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+
+    .nautilus-left-controls .nautilus-master-fader input {
+      width: 1.5rem;
+      writing-mode: vertical-lr;
+    }
+
+    .nautilus-left-controls .drum-pad-grid {
+      grid-template-rows: repeat(4, minmax(2.75rem, auto));
+    }
+
+    .nautilus-left-controls .drum-pad {
+      min-height: 2.75rem;
+    }
+
+    .workstation-left-stack .workstation-side-buttons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .workstation-left-stack .nautilus-rack-knob-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .keyboard-performance-surface {
+      grid-template-columns: minmax(3.2rem, 4.5rem) minmax(0, 1fr);
+      gap: 0.32rem;
+    }
+
+    .keyboard-performance-surface .pitch-mod-wheels {
+      gap: 0.1rem;
+      padding: 0.15rem;
+    }
+
+    .keyboard-performance-surface .performance-wheel-label span {
+      min-width: 0;
+      padding: 0.14rem;
+      font-size: 0.46rem;
+    }
+
+    .keyboard-performance-surface .performance-wheel-rail {
+      width: 1.25rem;
+    }
+
+    .keyboard-panel .w-36 {
+      width: clamp(3.6rem, 19vw, 5.25rem);
+    }
+
+    .keyboard-panel .soft-button {
+      padding-inline: 0.35rem;
+    }
+
+    .keyboard-panel .lcd {
+      padding-inline: 0.35rem;
+    }
+
+    .keyboard-panel > div:first-child .panel-title {
+      display: none;
+    }
+
+    .keyboard-navigation label {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.35rem;
+    }
+
     .keyboard-bed {
-      --keyboard-bed-height: 12rem;
+      --keyboard-bed-height: clamp(6rem, 15dvh, 8rem);
+    }
+
+    .keyboard-key.is-white,
+    .keyboard-key.is-black {
+      min-width: 2.75rem;
     }
   }
 }

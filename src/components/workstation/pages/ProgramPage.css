@@ -1,0 +1,99 @@
+.program-page .program-list {
+  min-height: clamp(10rem, 27vh, 21rem);
+}
+
+.program-page .program-row:has(.preset-row-actions) {
+  grid-template-rows: minmax(3rem, auto) auto;
+}
+
+.program-page .preset-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0 0.3rem 0.3rem;
+}
+
+.program-page .preset-row-actions button {
+  min-height: 1.75rem;
+  border: 1px solid #bab8c9;
+  border-radius: 0.2rem;
+  background: #181522;
+  color: #f5f3ff;
+  padding: 0 0.35rem;
+  font-size: 0.72rem;
+}
+
+.program-page .preset-feedback {
+  margin: 0;
+  color: #f4e7ff;
+  padding-inline: 0.45rem;
+  font-size: 0.82rem;
+}
+
+.program-page .preset-feedback:empty {
+  display: none;
+}
+
+.program-page .preset-feedback p {
+  margin: 0.35rem 0;
+}
+
+.program-page .preset-import-text {
+  margin-top: 0.55rem;
+}
+
+.program-page .preset-import-text summary {
+  cursor: pointer;
+}
+
+.program-page .program-import-textarea {
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0;
+}
+
+.preset-action-dialog {
+  max-width: min(27rem, calc(100% - 2rem));
+  width: 100%;
+  border: 1px solid #726485;
+  border-radius: 0.6rem;
+  background: #1d1727;
+  color: #f9f3ff;
+  padding: 1.25rem;
+  box-shadow: 0 1.2rem 3.5rem #0009;
+}
+
+.preset-action-dialog::backdrop {
+  background: #0a0712ae;
+}
+
+.preset-action-dialog form,
+.preset-action-dialog label {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.preset-action-dialog form {
+  gap: 1rem;
+}
+
+.preset-action-dialog h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.preset-action-dialog input,
+.preset-action-dialog select {
+  min-height: 2.4rem;
+}
+
+.preset-dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.preset-dialog-buttons button {
+  min-height: 2.4rem;
+}

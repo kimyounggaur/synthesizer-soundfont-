@@ -1,9 +1,11 @@
+import { createDefaultEngineState } from '../store/defaults';
 import type { LfoState, LfoTarget, SynthWaveform, TempoSyncValue } from '../types/synth';
 import { useSynthStore } from '../store/synthStore';
 import { Knob } from './ui/Knob';
 import { MiniDisplay } from './ui/MiniDisplay';
 import { SectionPanel } from './ui/SectionPanel';
 
+const defaults = createDefaultEngineState();
 const waveforms: SynthWaveform[] = ['sine', 'triangle', 'square', 'sawtooth', 'pulse', 'wavetable'];
 const targets: LfoTarget[] = ['filterCutoff', 'pitch', 'ampLevel', 'pan', 'oscMix', 'wavePosition'];
 const syncValues: TempoSyncValue[] = ['1/1', '1/2', '1/4', '1/8', '1/16', '1/32'];
@@ -15,10 +17,12 @@ function formatDepth(value: number): string {
 function LfoBlock({
   title,
   lfo,
+  defaultLfo,
   onChange,
 }: {
   title: string;
   lfo: LfoState;
+  defaultLfo: LfoState;
   onChange: (partial: Partial<LfoState>) => void;
 }) {
   return (
@@ -64,8 +68,8 @@ function LfoBlock({
         </label>
       </div>
       <div className="knob-grid knob-grid-four">
-        <Knob label="Rate" min={0.01} max={30} step={0.01} value={lfo.rate} onChange={(value) => onChange({ rate: value })} displayValue={`${lfo.rate.toFixed(2)} Hz`} tone="violet" />
-        <Knob label="Depth" min={0} max={1} step={0.01} value={lfo.depth} onChange={(value) => onChange({ depth: value })} displayValue={formatDepth(lfo.depth)} tone="cyan" />
+        <Knob label="Rate" min={0.01} max={30} step={0.01} value={lfo.rate} defaultValue={defaultLfo.rate} scale="log" onChange={(value) => onChange({ rate: value })} displayValue={`${lfo.rate.toFixed(2)} Hz`} tone="violet" />
+        <Knob label="Depth" min={0} max={1} step={0.01} value={lfo.depth} defaultValue={defaultLfo.depth} onChange={(value) => onChange({ depth: value })} displayValue={formatDepth(lfo.depth)} tone="cyan" />
       </div>
     </div>
   );
@@ -79,8 +83,8 @@ export function LFOPanel() {
   return (
     <SectionPanel title="LFO" eyebrow="Modulation sources" accent="violet" className="lfo-panel">
       <div className="lfo-panel-grid">
-        <LfoBlock title="LFO 1" lfo={lfo1} onChange={(partial) => updateLFO('lfo1', partial)} />
-        <LfoBlock title="LFO 2" lfo={lfo2} onChange={(partial) => updateLFO('lfo2', partial)} />
+        <LfoBlock title="LFO 1" lfo={lfo1} defaultLfo={defaults.lfo1} onChange={(partial) => updateLFO('lfo1', partial)} />
+        <LfoBlock title="LFO 2" lfo={lfo2} defaultLfo={defaults.lfo2} onChange={(partial) => updateLFO('lfo2', partial)} />
       </div>
     </SectionPanel>
   );

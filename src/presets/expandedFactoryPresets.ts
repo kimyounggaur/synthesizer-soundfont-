@@ -1,4 +1,4 @@
-import { createDefaultEngineState } from '../store/synthStore';
+import { createLegacyEngineDefaults } from '../store/defaults';
 import type { EffectState, EffectType, FilterKind, LfoTarget, SynthEngineState, SynthPreset, SynthWaveform } from '../types/synth';
 
 type PresetCategory = SynthPreset['category'];
@@ -124,7 +124,7 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function engine(overrides: EngineOverrides): SynthEngineState {
-  const defaults = createDefaultEngineState();
+  const defaults = createLegacyEngineDefaults();
   return {
     ...defaults,
     ...overrides,

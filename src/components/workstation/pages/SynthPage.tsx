@@ -1,5 +1,5 @@
 import { OscillatorPanel } from '../../OscillatorPanel';
-import { WorkstationBreadcrumb, WorkstationPageTabs, WorkstationSoftKeys, WorkstationStatusBar } from '../WorkstationLCDChrome';
+import { WorkstationBreadcrumb, WorkstationStatusBar } from '../WorkstationLCDChrome';
 
 export function SynthPage() {
   return (
@@ -9,12 +9,10 @@ export function SynthPage() {
           <h2>SYNTH EDIT</h2>
           <p>OSC / MIX / SOURCE</p>
         </div>
-        <WorkstationPageTabs labels={['OSC BASIC', 'SUB/NOISE', 'MIX']} ariaLabel="Oscillator edit sections" />
       </header>
 
       <WorkstationBreadcrumb items={['SYNTH', 'OSCILLATOR EDIT', 'OSC BASIC']} />
       <OscillatorPanel />
-      <WorkstationSoftKeys />
       <WorkstationStatusBar message="Oscillator edit ready" status="READY" />
     </div>
   );

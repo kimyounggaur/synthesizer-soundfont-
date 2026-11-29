@@ -5,7 +5,7 @@ import { useSynthStore } from '../store/synthStore';
 interface MidiPanelProps {
   onNoteOn: (note: number, velocity: number) => void;
   onNoteOff: (note: number) => void;
-  onPanic?: () => void;
+  resetVersion: number;
 }
 
 type MidiConnectionStatus = 'idle' | 'requesting' | 'connected' | 'unsupported' | 'error';
@@ -37,11 +37,12 @@ function looksWirelessMidiDevice(device: MidiDeviceInfo): boolean {
   return label.includes('bluetooth') || label.includes('ble') || label.includes('wireless') || label.includes('bt midi');
 }
 
-export function MidiPanel({ onNoteOn, onNoteOff, onPanic }: MidiPanelProps) {
+export function MidiPanel({ onNoteOn, onNoteOff, resetVersion }: MidiPanelProps) {
   const managerRef = useRef<MidiManager | null>(null);
   const heldNotesRef = useRef(new Set<number>());
   const sustainedNotesRef = useRef(new Set<number>());
   const sustainRef = useRef(false);
+  const connectedDeviceIds = useRef(new Set<string>());
   const setPitchBend = useSynthStore((state) => state.setPitchBend);
   const setModWheel = useSynthStore((state) => state.setModWheel);
   const [devices, setDevices] = useState<MidiDeviceInfo[]>([]);
@@ -77,6 +78,10 @@ export function MidiPanel({ onNoteOn, onNoteOff, onPanic }: MidiPanelProps) {
     setPitchBend(0);
     setModWheel(0);
   }, [onNoteOff, setModWheel, setPitchBend]);
+
+  useEffect(() => {
+    releaseAllMidiNotes();
+  }, [releaseAllMidiNotes, resetVersion]);
 
   const callbacks = useMemo<MidiCallbacks>(
     () => ({
@@ -138,10 +143,14 @@ export function MidiPanel({ onNoteOn, onNoteOff, onPanic }: MidiPanelProps) {
       setStatus('requesting');
       setMessage('PERMISSION REQUEST');
       manager.setDeviceChangeHandler((nextDevices) => {
+        const nextIds = new Set(nextDevices.filter((device) => device.state === 'connected').map((device) => device.id));
+        if ([...connectedDeviceIds.current].some((id) => !nextIds.has(id))) releaseAllMidiNotes();
+        connectedDeviceIds.current = nextIds;
         setDevices(nextDevices);
         setMessage(nextDevices.length > 0 ? 'DEVICE CHANGE' : 'PAIR THEN REFRESH');
       });
       const nextDevices = await manager.requestAccess(callbacks);
+      connectedDeviceIds.current = new Set(nextDevices.filter((device) => device.state === 'connected').map((device) => device.id));
       setDevices(nextDevices);
       setStatus('connected');
       setMessage(nextDevices.length > 0 ? 'CONNECTED' : 'PAIR THEN REFRESH');
@@ -149,7 +158,7 @@ export function MidiPanel({ onNoteOn, onNoteOff, onPanic }: MidiPanelProps) {
       setStatus('error');
       setMessage(error instanceof Error ? error.message.toUpperCase() : 'MIDI CONNECT FAILED');
     }
-  }, [callbacks, manager]);
+  }, [callbacks, manager, releaseAllMidiNotes]);
 
   const refreshMidiDevices = useCallback(async () => {
     if (status === 'connected') {
@@ -165,6 +174,7 @@ export function MidiPanel({ onNoteOn, onNoteOff, onPanic }: MidiPanelProps) {
   const disconnectMidi = useCallback(() => {
     manager.disconnect();
     releaseAllMidiNotes();
+    connectedDeviceIds.current.clear();
     setDevices([]);
     setStatus(hasMidiSupport() && isMidiSecureContext() ? 'idle' : 'unsupported');
     setMessage(hasMidiSupport() && isMidiSecureContext() ? 'DISCONNECTED' : 'WEB MIDI UNAVAILABLE');
@@ -238,7 +248,7 @@ export function MidiPanel({ onNoteOn, onNoteOff, onPanic }: MidiPanelProps) {
       </div>
 
       <div className="midi-panel-actions">
-        <button type="button" className="performance-button" onClick={connectMidi} disabled={status === 'requesting' || status === 'unsupported'}>
+        <button type="button" className="performance-button" onClick={connectMidi} disabled={connected || status === 'requesting' || status === 'unsupported'}>
           CONNECT
         </button>
         <button type="button" className="performance-button" onClick={refreshMidiDevices} disabled={status === 'requesting' || status === 'unsupported'}>
@@ -246,16 +256,6 @@ export function MidiPanel({ onNoteOn, onNoteOff, onPanic }: MidiPanelProps) {
         </button>
         <button type="button" className="performance-button" onClick={disconnectMidi} disabled={!connected && devices.length === 0}>
           DISCONNECT
-        </button>
-        <button
-          type="button"
-          className="performance-button is-danger"
-          onClick={() => {
-            releaseAllMidiNotes();
-            onPanic?.();
-          }}
-        >
-          MIDI PANIC
         </button>
       </div>
     </section>

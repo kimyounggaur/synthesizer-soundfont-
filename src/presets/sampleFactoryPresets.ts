@@ -1,4 +1,5 @@
-import { createDefaultEngineState } from '../store/synthStore';
+import { createDefaultEngineState } from '../store/defaults';
+import { CURRENT_PRESET_VERSION } from '../utils/presetMigration';
 import type { EngineMode, SampleLayerState } from '../types/soundfont';
 import type { SynthPreset } from '../types/synth';
 
@@ -14,6 +15,7 @@ function samplePreset(id: string, name: string, category: SynthPreset['category'
 
   return {
     id: `sample-${id}`,
+    version: CURRENT_PRESET_VERSION,
     name,
     category,
     author: 'Factory',

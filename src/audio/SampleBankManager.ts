@@ -1,22 +1,7 @@
+import { getCachedSamplePreset, loadSampleBankManifest } from '../samples/sampleBankLibrary';
+import { generatedSamplePrefix, reportSampleFallback, resolveSampleUrl } from '../samples/sampleSources';
 import type { SampleBankManifest, SamplePresetDefinition, SampleZone } from '../types/soundfont';
 import { clamp, midiNoteToFrequency } from '../utils/audioMath';
-
-const generatedUrlPrefix = 'generated://';
-
-function isSampleBankManifest(value: unknown): value is SampleBankManifest {
-  if (!value || typeof value !== 'object') {
-    return false;
-  }
-
-  const candidate = value as SampleBankManifest;
-  return (
-    typeof candidate.id === 'string' &&
-    typeof candidate.name === 'string' &&
-    typeof candidate.author === 'string' &&
-    typeof candidate.license === 'string' &&
-    Array.isArray(candidate.presets)
-  );
-}
 
 function seededRandom(seed: number): () => number {
   let state = seed || 1;
@@ -35,58 +20,23 @@ function seedFromString(value: string): number {
   return Math.abs(hash);
 }
 
-function manifestUrlForBank(bankId: string): string {
-  return `${import.meta.env.BASE_URL}soundfonts/${bankId}/manifest.json`;
-}
-
-function sampleUrlForZone(bankId: string, zone: SampleZone): string {
-  if (zone.url.startsWith(generatedUrlPrefix) || zone.url.startsWith('data:') || /^https?:\/\//i.test(zone.url)) {
-    return zone.url;
-  }
-
-  return `${import.meta.env.BASE_URL}soundfonts/${bankId}/${zone.url}`;
+interface LoadedSample {
+  buffer: AudioBuffer;
+  generated: boolean;
 }
 
 export class SampleBankManager {
-  private readonly context: AudioContext;
-  private readonly banks = new Map<string, SampleBankManifest>();
-  private readonly bufferCache = new Map<string, Promise<AudioBuffer>>();
+  private readonly bufferCache = new Map<string, Promise<LoadedSample>>();
+  private readonly loopCache = new Map<string, { source: AudioBuffer; start: number; end: number; buffer: AudioBuffer }>();
 
-  constructor(context: AudioContext) {
-    this.context = context;
-  }
+  constructor(private readonly context: BaseAudioContext) {}
 
-  async loadBank(bankId: string): Promise<SampleBankManifest> {
-    const cached = this.banks.get(bankId);
-    if (cached) {
-      return cached;
-    }
-
-    const manifestUrl = manifestUrlForBank(bankId);
-    const response = await fetch(manifestUrl);
-    if (!response.ok) {
-      throw new Error(`Sample bank manifest failed to load: ${manifestUrl}`);
-    }
-
-    const manifest = (await response.json()) as unknown;
-    if (!isSampleBankManifest(manifest)) {
-      throw new Error(`Sample bank manifest is invalid: ${manifestUrl}`);
-    }
-
-    this.banks.set(bankId, manifest);
-    return manifest;
-  }
-
-  getBank(bankId: string): SampleBankManifest | null {
-    return this.banks.get(bankId) ?? null;
+  loadBank(bankId: string): Promise<SampleBankManifest> {
+    return loadSampleBankManifest(bankId);
   }
 
   getPreset(bankId: string | null, presetId: string | null): SamplePresetDefinition | null {
-    if (!bankId || !presetId) {
-      return null;
-    }
-
-    return this.banks.get(bankId)?.presets.find((preset) => preset.id === presetId) ?? null;
+    return getCachedSamplePreset(bankId, presetId);
   }
 
   findZone(preset: SamplePresetDefinition, note: number, velocity: number): SampleZone | null {
@@ -106,22 +56,28 @@ export class SampleBankManager {
   }
 
   async getBufferForZone(bankId: string, zone: SampleZone): Promise<AudioBuffer> {
-    const cacheKey = `${bankId}:${zone.id}:${zone.url}`;
-    const cached = this.bufferCache.get(cacheKey);
-    if (cached) {
-      return cached;
+    const sampleUrl = resolveSampleUrl(bankId, zone.url);
+    const cacheKey = `${bankId}:${zone.id}:${sampleUrl}`;
+    let pending = this.bufferCache.get(cacheKey);
+    if (!pending) {
+      pending = this.loadSample(sampleUrl, zone).catch((error: unknown) => {
+        this.bufferCache.delete(cacheKey);
+        throw error;
+      });
+      this.bufferCache.set(cacheKey, pending);
     }
 
-    const sampleUrl = sampleUrlForZone(bankId, zone);
-    const bufferPromise = sampleUrl.startsWith(generatedUrlPrefix)
-      ? this.createGeneratedBuffer(sampleUrl)
-      : this.fetchAudioBuffer(sampleUrl).catch(() => {
-          console.warn(`[SampleBankManager] Sample failed, using fallback buffer: ${sampleUrl}`);
-          return this.createFallbackBuffer(zone);
-        });
+    const { buffer, generated } = await pending;
+    if (!generated || !zone.loop) return buffer;
 
-    this.bufferCache.set(cacheKey, bufferPromise);
-    return bufferPromise;
+    const start = Math.round(clamp(zone.loopStart ?? 0, 0, buffer.duration) * buffer.sampleRate);
+    const end = Math.round(clamp(zone.loopEnd ?? buffer.duration, start / buffer.sampleRate, buffer.duration) * buffer.sampleRate);
+    const cached = this.loopCache.get(cacheKey);
+    if (cached?.source === buffer && cached.start === start && cached.end === end) return cached.buffer;
+
+    const smoothed = this.smoothGeneratedLoop(buffer, start, end);
+    this.loopCache.set(cacheKey, { source: buffer, start, end, buffer: smoothed });
+    return smoothed;
   }
 
   async preloadPreset(bankId: string, presetId: string): Promise<void> {
@@ -136,6 +92,51 @@ export class SampleBankManager {
 
   clearCache(): void {
     this.bufferCache.clear();
+    this.loopCache.clear();
+  }
+
+  private async loadSample(sampleUrl: string, zone: SampleZone): Promise<LoadedSample> {
+    if (sampleUrl.startsWith(generatedSamplePrefix)) {
+      const buffer = sampleUrl.startsWith(`${generatedSamplePrefix}demo-lite/`)
+        ? this.createFallbackBuffer(zone)
+        : this.createGeneratedBuffer(sampleUrl);
+      return { buffer, generated: true };
+    }
+
+    try {
+      const buffer = await this.fetchAudioBuffer(sampleUrl);
+      reportSampleFallback(sampleUrl, false);
+      return { buffer, generated: false };
+    } catch {
+      reportSampleFallback(sampleUrl, true);
+      return { buffer: this.createFallbackBuffer(zone), generated: true };
+    }
+  }
+
+  private smoothGeneratedLoop(source: AudioBuffer, start: number, end: number): AudioBuffer {
+    const fadeLength = Math.min(Math.round(source.sampleRate * 0.02), Math.floor((end - start) / 4));
+    if (fadeLength < 2 || start >= source.length - 1) return source;
+
+    const buffer = this.context.createBuffer(source.numberOfChannels, source.length, source.sampleRate);
+    for (let channel = 0; channel < source.numberOfChannels; channel += 1) {
+      const original = source.getChannelData(channel);
+      const samples = buffer.getChannelData(channel);
+      samples.set(original);
+
+      // Approach the original lead-in so the final sample meets the loop's first sample.
+      const endCorrection = original[start] - original[end - 1];
+      for (let offset = 0; offset < fadeLength; offset += 1) {
+        const index = end - fadeLength + offset;
+        const progress = offset / (fadeLength - 1);
+        const blend = (1 - Math.cos(Math.PI * progress)) / 2;
+        const leadIn = start - fadeLength + offset;
+        const continuation = start < fadeLength
+          ? samples[index] + endCorrection
+          : original[leadIn];
+        samples[index] = clamp(samples[index] + (continuation - samples[index]) * blend, -1, 1);
+      }
+    }
+    return buffer;
   }
 
   private async fetchAudioBuffer(sampleUrl: string): Promise<AudioBuffer> {
@@ -180,8 +181,8 @@ export class SampleBankManager {
     return buffer;
   }
 
-  private async createGeneratedBuffer(url: string): Promise<AudioBuffer> {
-    const id = url.slice(generatedUrlPrefix.length);
+  private createGeneratedBuffer(url: string): AudioBuffer {
+    const id = url.slice(generatedSamplePrefix.length);
     const lowerId = id.toLowerCase();
     const sampleRate = this.context.sampleRate;
     const seconds =

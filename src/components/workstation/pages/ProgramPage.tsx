@@ -1,15 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { factoryPresets, presetCategoryOrder } from '../../../presets/factoryPresets';
 import { sampleFactoryPresets } from '../../../presets/sampleFactoryPresets';
 import { usePresetStore } from '../../../store/presetStore';
 import { selectEngineState, useSynthStore } from '../../../store/synthStore';
 import { useUiStore } from '../../../store/uiStore';
 import type { ProgramBankId, ProgramCategoryFilter } from '../../../store/uiStore';
-import type { SynthPreset } from '../../../types/synth';
-import { createUserPreset, exportPresets, parsePresetImport } from '../../../utils/presetStorage';
+import type { SynthPreset, SynthPresetCategory } from '../../../types/synth';
+import { PRESET_NAME_LIMIT } from '../../../utils/presetSchema';
+import { createUserPreset, exportPresets, importPresets, storageIssueMessage } from '../../../utils/presetStorage';
+import './ProgramPage.css';
 import { MiniDisplay } from '../../ui/MiniDisplay';
 import { PresetArtwork } from '../../PresetArtwork';
-import { WorkstationBreadcrumb, WorkstationPageTabs, WorkstationSoftKeys, WorkstationStatusBar } from '../WorkstationLCDChrome';
+import { WorkstationBreadcrumb, WorkstationStatusBar } from '../WorkstationLCDChrome';
 
 interface ProgramBank {
   id: ProgramBankId;
@@ -19,7 +21,69 @@ interface ProgramBank {
   presets: SynthPreset[];
 }
 
-const programCategories: ProgramCategoryFilter[] = ['All', ...presetCategoryOrder];
+type PresetDialog = { action: 'save'; category: SynthPresetCategory } | { action: 'rename' | 'delete'; preset: SynthPreset };
+
+const dialogTitles = { save: 'Save Preset', rename: 'Rename Preset', delete: 'Delete Preset' };
+
+function PresetActionDialog({ dialog, onClose, onSubmit }: {
+  dialog: PresetDialog;
+  onClose: () => void;
+  onSubmit: (name: string, category: SynthPresetCategory) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [name, setName] = useState(dialog.action === 'save' ? '' : dialog.preset.name);
+  const [category, setCategory] = useState(dialog.action === 'save' ? dialog.category : dialog.preset.category);
+  const deleting = dialog.action === 'delete';
+
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+
+  const closeDialog = () => {
+    ref.current?.close();
+    onClose();
+  };
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!deleting && !name.trim()) return;
+    ref.current?.close();
+    onSubmit(name.trim(), category);
+  }
+
+  return (
+    <dialog ref={ref} className="preset-action-dialog" aria-labelledby="preset-dialog-title" onCancel={(event) => {
+      event.preventDefault();
+      closeDialog();
+    }}>
+      <form onSubmit={handleSubmit}>
+        <h2 id="preset-dialog-title">{dialogTitles[dialog.action]}</h2>
+        {deleting ? (
+          <p>Delete “{name}” from Bank C?</p>
+        ) : (
+          <label>
+            Preset Name
+            <input className="mini-input" autoFocus value={name} maxLength={PRESET_NAME_LIMIT} onChange={(event) => setName(event.target.value)} required />
+          </label>
+        )}
+        {dialog.action === 'save' && (
+          <label>
+            Category
+            <select className="mini-select" value={category} onChange={(event) => setCategory(event.target.value as SynthPresetCategory)}>
+              {presetCategoryOrder.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
+        )}
+        <div className="preset-dialog-buttons">
+          <button className="soft-button" type="button" autoFocus={deleting} onClick={closeDialog}>Cancel</button>
+          <button className="soft-button" type="submit" disabled={!deleting && !name.trim()}>
+            {dialogTitles[dialog.action]}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
 
 function programNumber(index: number): string {
   return String(index + 1).padStart(3, '0');
@@ -50,8 +114,10 @@ export function ProgramPage() {
   const [query, setQuery] = useState('');
   const [importText, setImportText] = useState('');
   const [programStatusMessage, setProgramStatusMessage] = useState<string | null>(null);
+  const [dialog, setDialog] = useState<PresetDialog | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const selectedBankId = useUiStore((state) => state.programBankId);
-  const selectedCategory = useUiStore((state) => state.programCategory);
+  const categoryFilter = useUiStore((state) => state.programCategory);
   const setSelectedBankId = useUiStore((state) => state.setProgramBankId);
   const setSelectedCategory = useUiStore((state) => state.setProgramCategory);
   const currentPreset = useSynthStore((state) => state.currentPreset);
@@ -60,14 +126,13 @@ export function ProgramPage() {
   const loadPreset = useSynthStore((state) => state.loadPreset);
   const savePresetMarker = useSynthStore((state) => state.savePreset);
   const userPresets = usePresetStore((state) => state.userPresets);
-  const loadUserPresets = usePresetStore((state) => state.loadUserPresets);
+  const storageIssue = usePresetStore((state) => state.storageIssue);
+  const sessionStorageIssue = useSynthStore((state) => state.sessionStorageIssue);
+  const restoredPresets = usePresetStore((state) => state.restoredPresets);
   const saveUserPreset = usePresetStore((state) => state.saveUserPreset);
   const deleteUserPreset = usePresetStore((state) => state.deleteUserPreset);
+  const renameUserPreset = usePresetStore((state) => state.renameUserPreset);
   const importUserPresets = usePresetStore((state) => state.importUserPresets);
-
-  useEffect(() => {
-    loadUserPresets();
-  }, [loadUserPresets]);
 
   const banks = useMemo<ProgramBank[]>(
     () => [
@@ -97,6 +162,13 @@ export function ProgramPage() {
   );
 
   const selectedBank = banks.find((bank) => bank.id === selectedBankId) ?? banks[0];
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<ProgramCategoryFilter, number>([['All', selectedBank.presets.length]]);
+    for (const preset of selectedBank.presets) counts.set(preset.category, (counts.get(preset.category) ?? 0) + 1);
+    return counts;
+  }, [selectedBank.presets]);
+  const programCategories: ProgramCategoryFilter[] = ['All', ...presetCategoryOrder.filter((category) => categoryCounts.has(category))];
+  const selectedCategory = categoryCounts.has(categoryFilter) ? categoryFilter : 'All';
   const visiblePrograms = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return selectedBank.presets.filter((preset) => {
@@ -118,44 +190,63 @@ export function ProgramPage() {
     setProgramStatusMessage(loadedZoneEditCount > 0 ? `${loadedZoneEditCount} zone edits restored from preset.` : `${preset.name} loaded.`);
   };
 
-  const handleSave = () => {
-    const name = window.prompt('Preset name');
-    if (!name?.trim()) {
-      return;
+  const handlePresetAction = (name: string, category: SynthPresetCategory) => {
+    if (!dialog) return;
+    if (dialog.action === 'save') {
+      const engine = selectEngineState(useSynthStore.getState());
+      const preset = createUserPreset(name, engine, category);
+      saveUserPreset(preset);
+      savePresetMarker(preset.id);
+      setSelectedBankId('C');
+      setSelectedCategory('All');
+      setQuery('');
+      setProgramStatusMessage(`Saved ${preset.name} with ${sampleZoneEditCount(preset)} zone edits.`);
+    } else if (dialog.action === 'rename') {
+      renameUserPreset(dialog.preset.id, name);
+      setProgramStatusMessage(`Renamed preset to ${name}.`);
+    } else {
+      deleteUserPreset(dialog.preset.id);
+      if (currentPreset === dialog.preset.id) useSynthStore.setState({ currentPreset: null });
+      setProgramStatusMessage(`Deleted ${dialog.preset.name}.`);
     }
-    const engine = selectEngineState(useSynthStore.getState());
-    const preset = createUserPreset(name.trim(), engine);
-    const snapshotZoneEditCount = Object.keys(engine.sampleLayer.zoneOverrides).length;
-    const savedZoneEditCount = sampleZoneEditCount(preset);
-    saveUserPreset(preset);
-    savePresetMarker(preset.id);
-    setSelectedBankId('C');
-    setProgramStatusMessage(
-      snapshotZoneEditCount === savedZoneEditCount
-        ? `${savedZoneEditCount} zone edits saved in user preset.`
-        : `Zone edit save check mismatch: ${snapshotZoneEditCount} current / ${savedZoneEditCount} saved.`,
-    );
+    setDialog(null);
   };
 
-  const handleExport = async () => {
-    const exported = exportPresets(userPresets);
-    setImportText(exported);
-    try {
-      await navigator.clipboard.writeText(exported);
-    } catch {
-      window.alert('Clipboard permission was blocked. Export JSON has been placed in the preset text box.');
-    }
+  const handleExport = () => {
+    const blob = new Blob([exportPresets(userPresets)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'synthesizer-presets.json';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setProgramStatusMessage(`Exported ${userPresets.length} presets.`);
   };
 
-  const handleImport = () => {
+  const handleImport = (json: string) => {
     try {
-      importUserPresets(parsePresetImport(importText));
+      const { presets, repaired, dropped } = importPresets(json);
+      importUserPresets(presets);
       setImportText('');
       setSelectedBankId('C');
+      setSelectedCategory('All');
+      setQuery('');
+      const changes = [repaired > 0 && `${repaired} repaired`, dropped > 0 && `${dropped} skipped`].filter(Boolean);
+      setProgramStatusMessage(`Imported ${presets.length} presets${changes.length ? ` (${changes.join(', ')})` : ''}.`);
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : 'Preset import failed.');
+      setProgramStatusMessage(error instanceof Error ? error.message : 'Preset import failed.');
     }
   };
+
+  const handleImportFile = async (file: File) => {
+    try {
+      handleImport(await file.text());
+    } catch {
+      setProgramStatusMessage('The preset file could not be read.');
+    }
+  };
+
+  const activeStorageIssue = storageIssue ?? sessionStorageIssue;
 
   return (
     <div className="workstation-page workstation-lcd-page program-page">
@@ -165,7 +256,6 @@ export function ProgramPage() {
           <h2>Program Set List</h2>
           <p>{activeProgram ? `${activeProgramNumber} ${activeProgram.name}` : `${bankTitle(selectedBank)} / ${visiblePrograms.length} programs`}</p>
         </div>
-        <WorkstationPageTabs labels={['BANK', 'CATEGORY', 'PROGRAM LIST']} ariaLabel="Program sections" variant="tabs" />
       </header>
 
       <WorkstationBreadcrumb items={['SET LIST', selectedBank.label, selectedCategory === 'All' ? 'All' : selectedCategory, activeProgram?.name ?? 'No Program']} />
@@ -183,7 +273,7 @@ export function ProgramPage() {
 
           <div className="program-category-grid" aria-label="Program categories">
             {programCategories.map((category) => {
-              const count = category === 'All' ? selectedBank.presets.length : selectedBank.presets.filter((preset) => preset.category === category).length;
+              const count = categoryCounts.get(category) ?? 0;
               return (
                 <button key={category} type="button" className={selectedCategory === category ? 'workstation-side-button is-active' : 'workstation-side-button'} onClick={() => setSelectedCategory(category)}>
                   <span>{category === 'All' ? 'All Categories' : category}</span>
@@ -215,7 +305,6 @@ export function ProgramPage() {
               <div className="program-list" aria-label="Program list">
                 {visiblePrograms.map((preset, index) => {
                   const active = preset.id === currentPreset;
-                  const userOwned = preset.author === 'User';
                   return (
                     <div key={preset.id} className={active ? 'program-row is-active' : 'program-row'}>
                       <button type="button" className="program-row-load" onClick={() => handleLoadProgram(preset)}>
@@ -223,11 +312,12 @@ export function ProgramPage() {
                         <span className="program-name">{preset.name}</span>
                         <span className="program-category">{preset.category}</span>
                       </button>
-                      {userOwned ? (
-                        <button type="button" className="program-delete-button" aria-label={`Delete user program ${preset.name}`} onClick={() => deleteUserPreset(preset.id)}>
-                          Del
-                        </button>
-                      ) : null}
+                      {selectedBank.id === 'C' && (
+                        <div className="preset-row-actions">
+                          <button type="button" aria-label={`Rename ${preset.name}`} onClick={() => setDialog({ action: 'rename', preset })}>Rename</button>
+                          <button type="button" aria-label={`Delete ${preset.name}`} onClick={() => setDialog({ action: 'delete', preset })}>Delete</button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -252,17 +342,23 @@ export function ProgramPage() {
           <section className="module-block module-block-mint workstation-card">
             <MiniDisplay eyebrow="Program Tools" value={saveReadiness} detail={`${saveZoneEditCount} active zone edits`} tone="mint" />
             <div className="program-tool-grid">
-              <button type="button" className="soft-button program-load-button" onClick={handleSave}>
-                Save
-              </button>
-              <button type="button" className="soft-button program-load-button" onClick={() => void handleExport()}>
-                Export
-              </button>
-              <button type="button" className="soft-button program-load-button" onClick={handleImport}>
-                Import
-              </button>
+              <button type="button" className="soft-button program-load-button" onClick={() => setDialog({
+                action: 'save',
+                category: banks.flatMap((bank) => bank.presets).find((preset) => preset.id === currentPreset)?.category ?? 'Experimental',
+              })}>Save Preset</button>
+              <button type="button" className="soft-button program-load-button" disabled={!userPresets.length} onClick={handleExport}>Export Presets</button>
+              <button type="button" className="soft-button program-load-button" onClick={() => fileInput.current?.click()}>Import File</button>
+              <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                event.currentTarget.value = '';
+                if (file) void handleImportFile(file);
+              }} />
             </div>
-            <textarea className="mini-input program-import-textarea" value={importText} placeholder="Preset JSON" onChange={(event) => setImportText(event.target.value)} />
+            <details className="preset-import-text">
+              <summary>Paste preset JSON</summary>
+              <textarea className="mini-input program-import-textarea" value={importText} aria-label="Preset JSON" placeholder="Paste exported preset JSON" onChange={(event) => setImportText(event.target.value)} />
+              <button type="button" className="soft-button" disabled={!importText.trim()} onClick={() => handleImport(importText)}>Import JSON</button>
+            </details>
           </section>
 
           <section className="module-block module-block-amber workstation-card">
@@ -285,8 +381,15 @@ export function ProgramPage() {
         </details>
       </div>
 
-      <WorkstationSoftKeys />
-      <WorkstationStatusBar message={programStatusMessage ?? (activeProgram ? `${bankTitle(selectedBank)} / ${activeProgram.name} / ${activeZoneEditCount} zone edits` : bankTitle(selectedBank))} status="READY" />
+      <div className="preset-feedback" role="status">
+        {activeStorageIssue && <p>{storageIssueMessage(activeStorageIssue)}</p>}
+        {selectedBank.id === 'C' && (restoredPresets.repaired > 0 || restoredPresets.dropped > 0) && (
+          <p>Restored presets: {restoredPresets.repaired} repaired, {restoredPresets.dropped} skipped.</p>
+        )}
+        {programStatusMessage && <p>{programStatusMessage}</p>}
+      </div>
+      <WorkstationStatusBar message={activeProgram ? `${bankTitle(selectedBank)} / ${activeProgram.name} / ${activeZoneEditCount} zone edits` : bankTitle(selectedBank)} status="READY" />
+      {dialog && <PresetActionDialog dialog={dialog} onClose={() => setDialog(null)} onSubmit={handlePresetAction} />}
     </div>
   );
 }

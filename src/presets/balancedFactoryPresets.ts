@@ -1,4 +1,4 @@
-import { createDefaultEngineState } from '../store/synthStore';
+import { createLegacyEngineDefaults } from '../store/defaults';
 import type { EffectState, EffectType, FilterKind, LfoTarget, SynthEngineState, SynthPreset, SynthWaveform } from '../types/synth';
 
 type PresetCategory = SynthPreset['category'];
@@ -74,7 +74,7 @@ function fx(id: string, type: EffectType, wet: number, params: Record<string, nu
 }
 
 function engine(overrides: EngineOverrides): SynthEngineState {
-  const defaults = createDefaultEngineState();
+  const defaults = createLegacyEngineDefaults();
   return {
     ...defaults,
     ...overrides,

@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from 'react';
 import { getCachedSamplePreset, loadPublicSampleBanks } from '../samples/sampleBankLibrary';
 import { useSynthStore } from '../store/synthStore';
 import { useUiStore } from '../store/uiStore';
 import { isNoteInSampleZone, mergeSampleZoneOverride } from '../utils/sampleZoneUtils';
+import { shouldIgnorePerformanceKey } from '../utils/keyboardInput';
 import { PitchModWheels } from './PitchModWheels';
 
 interface KeyboardProps {
-  onNoteOn: (note: number, velocity: number) => void;
-  onNoteOff: (note: number) => void;
+  onNoteOn: (note: number, velocity: number, input: string) => void;
+  onNoteOff: (note: number, input: string) => void;
+  resetVersion: number;
 }
 
 const chromaticNames = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -87,9 +89,18 @@ const computerKeyboardRows = [
   ],
 ] as const;
 
-const computerKeys = computerKeyboardRows.flat().slice(0, visibleKeyCount);
-const computerMap = new Map<string, number>(computerKeys.map(([code], offset) => [code, offset]));
-const computerKeyLabels = new Map<number, string>(computerKeys.map(([, label], offset) => [offset, label]));
+const pianoKeys = [
+  ['KeyZ', 'Z'], ['KeyS', 'S'], ['KeyX', 'X'], ['KeyD', 'D'], ['KeyC', 'C'],
+  ['KeyV', 'V'], ['KeyG', 'G'], ['KeyB', 'B'], ['KeyH', 'H'], ['KeyN', 'N'],
+  ['KeyJ', 'J'], ['KeyM', 'M'], ['Comma', ','], ['KeyL', 'L'], ['Period', '.'],
+  ['Semicolon', ';'], ['Slash', '/'],
+] as const;
+
+const layoutKeys = { piano: pianoKeys, chromatic: computerKeyboardRows.flat().slice(0, visibleKeyCount) };
+const computerMaps = {
+  piano: new Map<string, number>(pianoKeys.map(([code], offset) => [code, offset])),
+  chromatic: new Map<string, number>(layoutKeys.chromatic.map(([code], offset) => [code, offset])),
+};
 
 function isBlack(note: number): boolean {
   return [1, 3, 6, 8, 10].includes(note % 12);
@@ -100,17 +111,10 @@ function noteName(note: number): string {
   return `${chromaticNames[note % 12]}${octave}`;
 }
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
-
-export function Keyboard({ onNoteOn, onNoteOff }: KeyboardProps) {
+export function Keyboard({ onNoteOn, onNoteOff, resetVersion }: KeyboardProps) {
   const [sampleManifestVersion, setSampleManifestVersion] = useState(0);
   const keyboardOctave = useSynthStore((state) => state.keyboardOctave);
+  const keyboardLayout = useSynthStore((state) => state.keyboardLayout);
   const defaultVelocity = useSynthStore((state) => state.defaultVelocity);
   const activeNotes = useSynthStore((state) => state.activeNotes);
   const sampleLayer = useSynthStore((state) => state.sampleLayer);
@@ -118,6 +122,12 @@ export function Keyboard({ onNoteOn, onNoteOff }: KeyboardProps) {
   const setDefaultVelocity = useSynthStore((state) => state.setDefaultVelocity);
   const selectedSampleZoneId = useUiStore((state) => state.selectedSampleZoneId);
   const heldKeys = useRef(new Map<string, number>());
+  const pointers = useRef(new Map<number, number | undefined>());
+  const accessibleNoteTimers = useRef(new Map<number, number>());
+  const keyBed = useRef<HTMLDivElement>(null);
+  const scrollViewport = useRef<HTMLDivElement>(null);
+  const [focusedOffset, setFocusedOffset] = useState(0);
+  const [scrollRange, setScrollRange] = useState({ position: 0, max: 0 });
 
   const notes = useMemo(() => {
     const base = (keyboardOctave + 1) * 12;
@@ -154,19 +164,11 @@ export function Keyboard({ onNoteOn, onNoteOff }: KeyboardProps) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) {
-        return;
-      }
-
-      if (isEditableTarget(event.target)) {
+      if (shouldIgnorePerformanceKey(event) || event.repeat) {
         return;
       }
 
       const key = event.code;
-      if (event.repeat) {
-        return;
-      }
-
       if (key === 'PageDown') {
         event.preventDefault();
         setKeyboardOctave(keyboardOctave - 1);
@@ -179,7 +181,7 @@ export function Keyboard({ onNoteOn, onNoteOff }: KeyboardProps) {
         return;
       }
 
-      const offset = computerMap.get(key);
+      const offset = computerMaps[keyboardLayout]?.get(key);
       if (offset === undefined) {
         return;
       }
@@ -187,22 +189,18 @@ export function Keyboard({ onNoteOn, onNoteOff }: KeyboardProps) {
       event.preventDefault();
       const note = (keyboardOctave + 1) * 12 + offset;
       heldKeys.current.set(key, note);
-      onNoteOn(note, defaultVelocity);
+      onNoteOn(note, defaultVelocity, `key:${key}`);
     };
 
     const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) {
-        return;
-      }
-
       const key = event.code;
       const note = heldKeys.current.get(key);
       if (note === undefined) {
         return;
       }
-      event.preventDefault();
+      if (!event.ctrlKey && !event.metaKey && !event.altKey) event.preventDefault();
       heldKeys.current.delete(key);
-      onNoteOff(note);
+      onNoteOff(note, `key:${key}`);
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -212,7 +210,83 @@ export function Keyboard({ onNoteOn, onNoteOff }: KeyboardProps) {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [defaultVelocity, keyboardOctave, onNoteOff, onNoteOn, setKeyboardOctave]);
+  }, [defaultVelocity, keyboardLayout, keyboardOctave, onNoteOff, onNoteOn, setKeyboardOctave]);
+
+  useEffect(() => {
+    const timers = accessibleNoteTimers.current;
+    heldKeys.current.clear();
+    pointers.current.clear();
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+    };
+  }, [resetVersion]);
+
+  const readScroll = () => {
+    const viewport = scrollViewport.current;
+    if (viewport) setScrollRange({ position: Math.round(viewport.scrollLeft), max: viewport.scrollWidth - viewport.clientWidth });
+  };
+
+  useEffect(() => {
+    const observer = new ResizeObserver(readScroll);
+    if (scrollViewport.current) observer.observe(scrollViewport.current);
+    if (keyBed.current) observer.observe(keyBed.current);
+    return () => observer.disconnect();
+  }, []);
+
+  function changePointerNote(pointerId: number, note: number | undefined) {
+    const current = pointers.current.get(pointerId);
+    if (current === note) return;
+
+    const input = `pointer:${pointerId}`;
+    if (current !== undefined) onNoteOff(current, input);
+    pointers.current.set(pointerId, note);
+    if (note !== undefined) onNoteOn(note, defaultVelocity, input);
+  }
+
+  function movePointer(event: PointerEvent<HTMLDivElement>) {
+    if (!pointers.current.has(event.pointerId)) return;
+
+    const key = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>('[data-keyboard-note]');
+    const note = key && event.currentTarget.contains(key) ? Number(key.dataset.keyboardNote) : undefined;
+    changePointerNote(event.pointerId, note);
+  }
+
+  function releasePointer(event: PointerEvent<HTMLDivElement>) {
+    changePointerNote(event.pointerId, undefined);
+    pointers.current.delete(event.pointerId);
+  }
+
+  function handleFocusedKey(event: ReactKeyboardEvent<HTMLButtonElement>, note: number, offset: number) {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+    switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight':
+      case 'Home':
+      case 'End': {
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? notes.length - 1 : offset + (event.key === 'ArrowLeft' ? -1 : 1);
+        keyBed.current?.querySelector<HTMLButtonElement>(`[data-keyboard-note="${notes[next]}"]`)?.focus();
+        break;
+      }
+      case ' ':
+      case 'Enter':
+        event.preventDefault();
+        if (!event.repeat) onNoteOn(note, defaultVelocity, 'focused-key');
+        break;
+    }
+  }
+
+  function playAccessibleNote(note: number) {
+    const timers = accessibleNoteTimers.current;
+    window.clearTimeout(timers.get(note));
+    onNoteOn(note, defaultVelocity, 'accessible-key');
+    timers.set(note, window.setTimeout(() => {
+      timers.delete(note);
+      onNoteOff(note, 'accessible-key');
+    }, 220));
+  }
 
   return (
     <section className="panel keyboard-panel grid gap-3 p-4">
@@ -241,54 +315,70 @@ export function Keyboard({ onNoteOn, onNoteOff }: KeyboardProps) {
         </div>
       </div>
 
+      <div className="keyboard-navigation">
+        <span>{keyboardLayout === 'chromatic' ? 'Chromatic mapping' : 'Piano mapping · Z to /'}</span>
+        {scrollRange.max > 1 ? (
+          <label>
+            <span>Key range</span>
+            <input type="range" min={0} max={scrollRange.max} step={1} value={scrollRange.position} onChange={(event) => {
+              if (scrollViewport.current) scrollViewport.current.scrollLeft = Number(event.target.value);
+            }} />
+          </label>
+        ) : null}
+      </div>
       <div className="keyboard-performance-surface">
         <PitchModWheels />
 
-        <div className="keyboard-bed">
-          {notes.map((note) => {
-            const black = isBlack(note);
-            const active = activeNotes[note] !== undefined;
-            const velocity = activeNotes[note] ?? 0;
-            const keyLabel = computerKeyLabels.get(note - (keyboardOctave + 1) * 12);
-            const matchingZones = sampleZones.filter((zone) => isNoteInSampleZone(note, zone));
-            const selectedZone = matchingZones.find((zone) => zone.id === selectedSampleZoneId);
-            const hasSampleZone = matchingZones.length > 0;
-            const selectedSampleZone = Boolean(selectedZone);
-            const selectedZoneVelocityReady = selectedZone ? defaultVelocity >= (selectedZone.lowVelocity ?? 0) && defaultVelocity <= (selectedZone.highVelocity ?? 1) : true;
-            const zoneLabel = selectedZone?.id ?? matchingZones[0]?.id;
-            return (
-              <button
-                key={note}
-                className={`keyboard-key ${black ? 'is-black' : 'is-white'} ${active ? 'is-active' : ''} ${hasSampleZone ? 'is-sample-zone' : ''} ${selectedSampleZone ? 'is-selected-sample-zone' : ''} ${selectedSampleZone && !selectedZoneVelocityReady ? 'is-sample-velocity-out' : ''} relative px-1 pb-3 font-mono text-[0.68rem] ${
-                  black
-                    ? 'bg-slate-950 text-slate-400 shadow-inner'
-                    : 'bg-slate-200 text-slate-950'
-                }`}
-                aria-label={`${noteName(note)}${hasSampleZone ? `, sample zone ${zoneLabel}${selectedSampleZone ? `, selected zone${selectedZoneVelocityReady ? '' : ', velocity out of range'}` : ''}` : ''}`}
-                style={{
-                  ['--key-velocity' as string]: velocity,
-                }}
-                onPointerDown={(event) => {
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  onNoteOn(note, defaultVelocity);
-                }}
-                onPointerUp={(event) => {
-                  event.currentTarget.releasePointerCapture(event.pointerId);
-                  onNoteOff(note);
-                }}
-                onPointerCancel={() => onNoteOff(note)}
-                onPointerLeave={(event) => {
-                  if (event.buttons > 0) {
-                    onNoteOff(note);
-                  }
-                }}
-              >
-                {hasSampleZone ? <span className="keyboard-zone-overlay" aria-hidden="true" /> : null}
-                <span className="keyboard-shortcut-label">{keyLabel}</span>
-                <span className="keyboard-note-label">{noteName(note)}</span>
-              </button>
-            );
-          })}
+        <div className="keyboard-scroll" ref={scrollViewport} onScroll={readScroll}>
+          <div className="keyboard-bed" ref={keyBed} role="group" aria-label="Piano keys. Use arrow keys to navigate, then Space or Enter to play." onPointerMove={movePointer} onPointerUp={releasePointer} onPointerCancel={releasePointer} onLostPointerCapture={releasePointer}>
+            {notes.map((note, offset) => {
+              const black = isBlack(note);
+              const active = activeNotes[note] !== undefined;
+              const velocity = activeNotes[note] ?? 0;
+              const keyLabel = layoutKeys[keyboardLayout]?.[offset]?.[1];
+              const matchingZones = sampleZones.filter((zone) => isNoteInSampleZone(note, zone));
+              const selectedZone = matchingZones.find((zone) => zone.id === selectedSampleZoneId);
+              const hasSampleZone = matchingZones.length > 0;
+              const selectedSampleZone = Boolean(selectedZone);
+              const selectedZoneVelocityReady = selectedZone ? defaultVelocity >= (selectedZone.lowVelocity ?? 0) && defaultVelocity <= (selectedZone.highVelocity ?? 1) : true;
+              const zoneLabel = selectedZone?.id ?? matchingZones[0]?.id;
+              return (
+                <button
+                  key={note}
+                  type="button"
+                  tabIndex={focusedOffset === offset ? 0 : -1}
+                  data-keyboard-note={note}
+                  className={`keyboard-key ${black ? 'is-black' : 'is-white'} ${active ? 'is-active' : ''} ${hasSampleZone ? 'is-sample-zone' : ''} ${selectedSampleZone ? 'is-selected-sample-zone' : ''} ${selectedSampleZone && !selectedZoneVelocityReady ? 'is-sample-velocity-out' : ''} relative px-1 pb-3 font-mono text-[0.68rem] ${
+                    black
+                      ? 'bg-slate-950 text-slate-400 shadow-inner'
+                      : 'bg-slate-200 text-slate-950'
+                  }`}
+                  aria-label={`${noteName(note)}${hasSampleZone ? `, sample zone ${zoneLabel}${selectedSampleZone ? `, selected zone${selectedZoneVelocityReady ? '' : ', velocity out of range'}` : ''}` : ''}`}
+                  style={{
+                    ['--key-velocity' as string]: velocity,
+                  }}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return;
+                    keyBed.current?.setPointerCapture(event.pointerId);
+                    changePointerNote(event.pointerId, note);
+                  }}
+                  onClick={(event) => { if (event.detail === 0) playAccessibleNote(note); }}
+                  onFocus={() => setFocusedOffset(offset)}
+                  onBlur={() => onNoteOff(note, 'focused-key')}
+                  onKeyDown={(event) => handleFocusedKey(event, note, offset)}
+                  onKeyUp={(event) => {
+                    if (event.key !== ' ' && event.key !== 'Enter') return;
+                    event.preventDefault();
+                    onNoteOff(note, 'focused-key');
+                  }}
+                >
+                  {hasSampleZone ? <span className="keyboard-zone-overlay" aria-hidden="true" /> : null}
+                  <span className="keyboard-shortcut-label">{keyLabel}</span>
+                  <span className="keyboard-note-label">{noteName(note)}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

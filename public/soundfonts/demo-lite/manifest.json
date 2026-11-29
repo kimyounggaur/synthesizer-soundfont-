@@ -2,7 +2,7 @@
   "id": "demo-lite",
   "name": "Demo Lite Sample Bank",
   "author": "Project",
-  "description": "Demo sample bank for testing the sample preset layer. Uses generated fallback buffers if sample files are unavailable.",
+  "description": "Piano and strings demo tones generated at playback.",
   "license": "Internal demo / generated only",
   "presets": [
     {
@@ -15,7 +15,7 @@
       "zones": [
         {
           "id": "piano-c3",
-          "url": "samples/piano-c3.wav",
+          "url": "generated://demo-lite/piano-c3",
           "rootNote": 48,
           "lowNote": 36,
           "highNote": 53,
@@ -24,7 +24,7 @@
         },
         {
           "id": "piano-c4",
-          "url": "samples/piano-c4.wav",
+          "url": "generated://demo-lite/piano-c4",
           "rootNote": 60,
           "lowNote": 54,
           "highNote": 65,
@@ -33,7 +33,7 @@
         },
         {
           "id": "piano-c5",
-          "url": "samples/piano-c5.wav",
+          "url": "generated://demo-lite/piano-c5",
           "rootNote": 72,
           "lowNote": 66,
           "highNote": 84,
@@ -52,7 +52,7 @@
       "zones": [
         {
           "id": "strings-c3",
-          "url": "samples/strings-c3.wav",
+          "url": "generated://demo-lite/strings-c3",
           "rootNote": 48,
           "lowNote": 36,
           "highNote": 55,
@@ -63,7 +63,7 @@
         },
         {
           "id": "strings-c4",
-          "url": "samples/strings-c4.wav",
+          "url": "generated://demo-lite/strings-c4",
           "rootNote": 60,
           "lowNote": 56,
           "highNote": 67,
@@ -74,7 +74,7 @@
         },
         {
           "id": "strings-c5",
-          "url": "samples/strings-c5.wav",
+          "url": "generated://demo-lite/strings-c5",
           "rootNote": 72,
           "lowNote": 68,
           "highNote": 84,

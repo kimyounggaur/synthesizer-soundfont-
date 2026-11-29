@@ -3,11 +3,11 @@ import { AudioEngine } from '../audio/AudioEngine';
 import type { MeterSnapshot } from '../types/synth';
 import { selectEngineState, useSynthStore } from '../store/synthStore';
 import { useUiStore } from '../store/uiStore';
+import { ErrorBoundary } from './ErrorBoundary';
 import { Keyboard } from './Keyboard';
 import { MidiPanel } from './MidiPanel';
 import { WorkstationLcd } from './workstation/WorkstationLcd';
 import { WorkstationParameterRack } from './workstation/WorkstationParameterRack';
-import { WorkstationPerformanceStrip } from './workstation/WorkstationPerformanceStrip';
 import { WorkstationShell } from './workstation/WorkstationShell';
 import { WorkstationSliderRack } from './workstation/WorkstationSliderRack';
 import { WorkstationTabs } from './workstation/WorkstationTabs';
@@ -22,14 +22,19 @@ import { SynthPage } from './workstation/pages/SynthPage';
 import { WaveVectorPage } from './workstation/pages/WaveVectorPage';
 
 const silentMeter: MeterSnapshot = { peak: 0, rms: 0, clipping: false, audioState: 'unavailable', activeVoices: 0 };
+const transientInputs = new Set(['drum-pad', 'test-tone', 'audition']);
 
 export function SynthLayout() {
   const engineRef = useRef<AudioEngine | null>(null);
   const testToneTimerRef = useRef<number | null>(null);
   const auditionTimerRef = useRef<number | null>(null);
   const auditionNoteRef = useRef<number | null>(null);
+  const noteInputs = useRef(new Map<number, Set<string>>());
+  const latchedNotes = useRef(new Set<number>());
+  const holdEnabled = useRef(false);
   const [engineError, setEngineError] = useState<string | null>(null);
-  const [meter, setMeter] = useState<MeterSnapshot>(silentMeter);
+  const [hold, setHold] = useState(false);
+  const [performanceReset, setPerformanceReset] = useState(0);
   const activeWorkstationPage = useUiStore((state) => state.activeWorkstationPage);
   const setActiveNote = useSynthStore((state) => state.setActiveNote);
   const clearActiveNote = useSynthStore((state) => state.clearActiveNote);
@@ -37,10 +42,15 @@ export function SynthLayout() {
 
   useEffect(() => {
     try {
-      const engine = new AudioEngine(selectEngineState(useSynthStore.getState()));
+      let engineState = selectEngineState(useSynthStore.getState());
+      const engine = new AudioEngine(engineState);
       engineRef.current = engine;
       const unsubscribe = useSynthStore.subscribe((state) => {
-        engine.setState(selectEngineState(state));
+        const next = selectEngineState(state);
+        if ((Object.keys(next) as (keyof typeof next)[]).some((key) => next[key] !== engineState[key])) {
+          engineState = next;
+          engine.setState(next);
+        }
       });
 
       return () => {
@@ -66,15 +76,16 @@ export function SynthLayout() {
     }
   }, []);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setMeter(engineRef.current?.getAnalyserData() ?? silentMeter);
-    }, 100);
-    return () => window.clearInterval(timer);
-  }, []);
+  const readMeter = useCallback(() => engineRef.current?.getAnalyserData() ?? silentMeter, []);
 
   const handleNoteOn = useCallback(
-    (note: number, velocity: number) => {
+    (note: number, velocity: number, input: string) => {
+      if (document.hidden) return;
+
+      const inputs = noteInputs.current.get(note) ?? new Set<string>();
+      inputs.add(input);
+      noteInputs.current.set(note, inputs);
+      if (!transientInputs.has(input)) latchedNotes.current.delete(note);
       setActiveNote(note, velocity);
       void engineRef.current?.noteOn(note, velocity);
     },
@@ -82,22 +93,76 @@ export function SynthLayout() {
   );
 
   const handleNoteOff = useCallback(
-    (note: number) => {
+    (note: number, input: string) => {
+      const inputs = noteInputs.current.get(note);
+      if (!inputs?.delete(input)) return;
+
+      if (holdEnabled.current && !transientInputs.has(input)) latchedNotes.current.add(note);
+      if (inputs.size > 0) return;
+
+      noteInputs.current.delete(note);
+      if (latchedNotes.current.has(note)) return;
+
       clearActiveNote(note);
       engineRef.current?.noteOff(note);
     },
     [clearActiveNote],
   );
 
+  const handleToggleHold = useCallback(() => {
+    holdEnabled.current = !holdEnabled.current;
+    setHold(holdEnabled.current);
+    if (holdEnabled.current) return;
+
+    for (const note of latchedNotes.current) {
+      if (!noteInputs.current.has(note)) {
+        clearActiveNote(note);
+        engineRef.current?.noteOff(note);
+      }
+    }
+    latchedNotes.current.clear();
+  }, [clearActiveNote]);
+
+  const playDrum = useCallback((note: number, velocity: number) => handleNoteOn(note, velocity, 'drum-pad'), [handleNoteOn]);
+  const stopDrum = useCallback((note: number) => handleNoteOff(note, 'drum-pad'), [handleNoteOff]);
+  const playMidi = useCallback((note: number, velocity: number) => handleNoteOn(note, velocity, 'midi'), [handleNoteOn]);
+  const stopMidi = useCallback((note: number) => handleNoteOff(note, 'midi'), [handleNoteOff]);
+
   const handlePanic = useCallback(() => {
     if (testToneTimerRef.current !== null) {
       window.clearTimeout(testToneTimerRef.current);
       testToneTimerRef.current = null;
     }
+    if (auditionTimerRef.current !== null) {
+      window.clearTimeout(auditionTimerRef.current);
+      auditionTimerRef.current = null;
+    }
+    holdEnabled.current = false;
+    setHold(false);
+    noteInputs.current.clear();
+    latchedNotes.current.clear();
     engineRef.current?.panic();
     clearActiveNotes();
     auditionNoteRef.current = null;
+    setPerformanceReset((reset) => reset + 1);
   }, [clearActiveNotes]);
+
+  const handleReset = () => {
+    handlePanic();
+    useSynthStore.getState().resetSynth();
+  };
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden) handlePanic();
+    };
+    window.addEventListener('blur', handlePanic);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('blur', handlePanic);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [handlePanic]);
 
   const handleTestTone = useCallback(() => {
     const note = 72;
@@ -105,18 +170,15 @@ export function SynthLayout() {
 
     if (testToneTimerRef.current !== null) {
       window.clearTimeout(testToneTimerRef.current);
-      clearActiveNote(note);
     }
 
-    setActiveNote(note, velocity);
-    void engineRef.current?.noteOn(note, velocity);
+    handleNoteOn(note, velocity, 'test-tone');
 
     testToneTimerRef.current = window.setTimeout(() => {
-      engineRef.current?.noteOff(note);
-      clearActiveNote(note);
+      handleNoteOff(note, 'test-tone');
       testToneTimerRef.current = null;
     }, 650);
-  }, [clearActiveNote, setActiveNote]);
+  }, [handleNoteOff, handleNoteOn]);
 
   const handleAuditionNote = useCallback(
     (note: number, velocity: number, durationMs = 720) => {
@@ -126,22 +188,19 @@ export function SynthLayout() {
       }
 
       if (auditionNoteRef.current !== null) {
-        engineRef.current?.noteOff(auditionNoteRef.current);
-        clearActiveNote(auditionNoteRef.current);
+        handleNoteOff(auditionNoteRef.current, 'audition');
       }
 
       auditionNoteRef.current = note;
-      setActiveNote(note, velocity);
-      void engineRef.current?.noteOn(note, velocity);
+      handleNoteOn(note, velocity, 'audition');
 
       auditionTimerRef.current = window.setTimeout(() => {
-        engineRef.current?.noteOff(note);
-        clearActiveNote(note);
+        handleNoteOff(note, 'audition');
         auditionTimerRef.current = null;
         auditionNoteRef.current = null;
       }, durationMs);
     },
-    [clearActiveNote, setActiveNote],
+    [handleNoteOff, handleNoteOn],
   );
 
   const renderPage = () => {
@@ -166,19 +225,27 @@ export function SynthLayout() {
     if (activeWorkstationPage === 'effects') {
       return <EffectsPage />;
     }
-    return <GlobalPage onPanic={handlePanic} />;
+    return <GlobalPage onReset={handleReset} />;
   };
 
   return (
     <WorkstationShell
-      topBar={<WorkstationTopBar onPanic={handlePanic} onTestTone={handleTestTone} onNoteOn={handleNoteOn} onNoteOff={handleNoteOff} meter={meter} />}
+      topBar={<WorkstationTopBar onPanic={handlePanic} onTestTone={handleTestTone} onNoteOn={playDrum} onNoteOff={stopDrum} readMeter={readMeter} hold={hold} onToggleHold={handleToggleHold} performanceReset={performanceReset} />}
       tabs={<WorkstationTabs />}
-      lcd={<WorkstationLcd activePageId={activeWorkstationPage}>{renderPage()}</WorkstationLcd>}
-      parameterRack={<WorkstationParameterRack meter={meter} onPanic={handlePanic} onTestTone={handleTestTone} />}
+      lcd={<WorkstationLcd activePageId={activeWorkstationPage}>
+        <ErrorBoundary key={activeWorkstationPage} fallback={(retry) => (
+          <div className="panel grid gap-3 p-4" role="alert" lang="ko">
+            <p>이 편집 화면을 열지 못했습니다.</p>
+            <button className="soft-button w-fit px-3 py-2" type="button" onClick={retry}>다시 열기</button>
+          </div>
+        )}>
+          {renderPage()}
+        </ErrorBoundary>
+      </WorkstationLcd>}
+      parameterRack={<WorkstationParameterRack />}
       sliderRack={<WorkstationSliderRack />}
-      performanceStrip={<WorkstationPerformanceStrip onPanic={handlePanic} onTestTone={handleTestTone} />}
-      keyboard={<Keyboard onNoteOn={handleNoteOn} onNoteOff={handleNoteOff} />}
-      midiPanel={<MidiPanel onNoteOn={handleNoteOn} onNoteOff={handleNoteOff} onPanic={handlePanic} />}
+      keyboard={<Keyboard onNoteOn={handleNoteOn} onNoteOff={handleNoteOff} resetVersion={performanceReset} />}
+      midiPanel={<MidiPanel onNoteOn={playMidi} onNoteOff={stopMidi} resetVersion={performanceReset} />}
       engineError={engineError}
     />
   );

@@ -3,26 +3,35 @@ import { availableSampleBanks } from '../presets/samplePresets';
 
 const publicSampleBankIds = availableSampleBanks.map((bank) => bank.id);
 const manifestCache = new Map<string, SampleBankManifest>();
+const manifestRequests = new Map<string, Promise<SampleBankManifest>>();
 let publicSampleBanksPromise: Promise<SampleBankManifest[]> | null = null;
 
 function manifestUrlForBank(bankId: string): string {
   return `${import.meta.env.BASE_URL}soundfonts/${bankId}/manifest.json`;
 }
 
-async function loadSampleBankManifest(bankId: string): Promise<SampleBankManifest> {
+export async function loadSampleBankManifest(bankId: string): Promise<SampleBankManifest> {
   const cached = manifestCache.get(bankId);
   if (cached) {
     return cached;
   }
 
-  const response = await fetch(manifestUrlForBank(bankId));
-  if (!response.ok) {
-    throw new Error(`Sample bank manifest failed to load: ${bankId}`);
-  }
+  const pending = manifestRequests.get(bankId);
+  if (pending) return pending;
 
-  const manifest = (await response.json()) as SampleBankManifest;
-  manifestCache.set(bankId, manifest);
-  return manifest;
+  const request = fetch(manifestUrlForBank(bankId))
+    .then(async (response) => {
+      if (!response.ok) throw new Error(`Sample bank manifest failed to load: ${bankId}`);
+      const manifest = (await response.json()) as SampleBankManifest | null;
+      if (!manifest || manifest.id !== bankId || typeof manifest.name !== 'string' || !Array.isArray(manifest.presets)) {
+        throw new Error(`Sample bank manifest is invalid: ${bankId}`);
+      }
+      manifestCache.set(bankId, manifest);
+      return manifest;
+    })
+    .finally(() => manifestRequests.delete(bankId));
+  manifestRequests.set(bankId, request);
+  return request;
 }
 
 export function getCachedSampleBankManifests(): SampleBankManifest[] {
@@ -47,7 +56,10 @@ export function getCachedSamplePreset(bankId: string | null, presetId: string | 
 
 export function loadPublicSampleBanks(): Promise<SampleBankManifest[]> {
   if (!publicSampleBanksPromise) {
-    publicSampleBanksPromise = Promise.all(publicSampleBankIds.map((bankId) => loadSampleBankManifest(bankId)));
+    publicSampleBanksPromise = Promise.all(publicSampleBankIds.map((bankId) => loadSampleBankManifest(bankId))).catch((error: unknown) => {
+      publicSampleBanksPromise = null;
+      throw error;
+    });
   }
 
   return publicSampleBanksPromise;

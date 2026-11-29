@@ -1,6 +1,6 @@
 import { EnvelopePanel } from '../../EnvelopePanel';
 import { FilterPanel } from '../../FilterPanel';
-import { WorkstationBreadcrumb, WorkstationPageTabs, WorkstationSoftKeys, WorkstationStatusBar } from '../WorkstationLCDChrome';
+import { WorkstationBreadcrumb, WorkstationStatusBar } from '../WorkstationLCDChrome';
 
 export function FilterAmpPage() {
   return (
@@ -10,7 +10,6 @@ export function FilterAmpPage() {
           <h2>FILTER / AMP</h2>
           <p>VCF / AMP EG / FILTER EG</p>
         </div>
-        <WorkstationPageTabs labels={['FILTER', 'AMP EG', 'FILTER EG']} ariaLabel="Filter and amp sections" />
       </header>
 
       <WorkstationBreadcrumb items={['SYNTH', 'FILTER / AMP', 'FILTER']} />
@@ -18,7 +17,6 @@ export function FilterAmpPage() {
         <FilterPanel />
         <EnvelopePanel />
       </div>
-      <WorkstationSoftKeys />
       <WorkstationStatusBar message="Filter and envelope panels ready" status="READY" />
     </div>
   );

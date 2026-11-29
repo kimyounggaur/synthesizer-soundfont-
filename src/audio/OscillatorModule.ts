@@ -1,33 +1,43 @@
 import type { SynthWaveform } from '../types/synth';
-import { centsToDetune, clamp, midiNoteToFrequency, semitoneRatio } from '../utils/audioMath';
+import { clamp, midiNoteToFrequency, semitoneRatio } from '../utils/audioMath';
+import { getPeriodicWave } from './sharedResources';
 
-interface OscillatorModuleOptions {
+export interface OscillatorSettings {
   waveform: SynthWaveform;
-  note: number;
   octave: number;
   semitone: number;
   fine: number;
+  /** Linear source gain (0–1). */
   level: number;
 }
 
+const PITCH_SMOOTHING = 0.01;
+const LEVEL_SMOOTHING = 0.012;
+
 export class OscillatorModule {
   readonly output: GainNode;
-  private readonly context: AudioContext;
+  readonly pitchMod: AudioParam;
+  private readonly context: BaseAudioContext;
   private readonly oscillator: OscillatorNode;
-  private note = 60;
-  private octave = 0;
-  private semitone = 0;
-  private fine = 0;
+  private readonly note: number;
+  private settings: OscillatorSettings;
   private pitchModCents = 0;
   private started = false;
 
-  constructor(context: AudioContext, options: OscillatorModuleOptions) {
+  constructor(context: BaseAudioContext, note: number, settings: OscillatorSettings, pitchBendCents = 0) {
     this.context = context;
+    this.note = note;
+    this.settings = settings;
     this.oscillator = context.createOscillator();
+    this.pitchMod = this.oscillator.detune;
+    this.pitchModCents = pitchBendCents;
     this.output = context.createGain();
-    this.output.gain.value = clamp(options.level, 0, 1);
-    this.applyWaveform(options.waveform);
-    this.updatePitch(options.note, options.octave, options.semitone, options.fine);
+
+    // 첫 값은 "즉시" 넣는다(B4). 서서히 따라가게 하면 모든 음이 440Hz에서 미끄러져 올라오거나 내려온다.
+    this.applyWaveform(settings.waveform);
+    this.oscillator.frequency.value = this.baseFrequency(settings);
+    this.oscillator.detune.value = settings.fine + pitchBendCents;
+    this.output.gain.value = clamp(settings.level, 0, 1);
     this.oscillator.connect(this.output);
   }
 
@@ -50,20 +60,37 @@ export class OscillatorModule {
     try {
       this.oscillator.stop(when);
     } catch {
-      // OscillatorNode throws if a previous stop is already scheduled.
+      // 이미 정지가 예약되어 있으면 브라우저가 예외를 낸다.
     }
   }
 
-  update(options: OscillatorModuleOptions, transitionTime = 0.012): void {
+  /** 바뀐 항목만 부드럽게 반영한다. */
+  update(next: OscillatorSettings): void {
+    const prev = this.settings;
+    this.settings = next;
     const now = this.context.currentTime;
-    this.applyWaveform(options.waveform);
-    this.updatePitch(options.note, options.octave, options.semitone, options.fine);
-    this.output.gain.setTargetAtTime(clamp(options.level, 0, 1), now, transitionTime);
+    if (next.waveform !== prev.waveform) {
+      this.applyWaveform(next.waveform);
+    }
+    if (next.octave !== prev.octave || next.semitone !== prev.semitone) {
+      this.oscillator.frequency.setTargetAtTime(this.baseFrequency(next), now, PITCH_SMOOTHING);
+    }
+    if (next.fine !== prev.fine) {
+      this.oscillator.detune.setTargetAtTime(next.fine + this.pitchModCents, now, PITCH_SMOOTHING);
+    }
+    if (next.level !== prev.level) {
+      this.output.gain.setTargetAtTime(clamp(next.level, 0, 1), now, LEVEL_SMOOTHING);
+    }
   }
 
+  /** LFO가 흔드는 음높이(센트). 노브의 Fine 값에 더해진다. */
   setPitchMod(cents: number): void {
-    this.pitchModCents = clamp(cents, -2400, 2400);
-    this.applyPitch();
+    const limited = clamp(cents, -2400, 2400);
+    if (limited === this.pitchModCents) {
+      return;
+    }
+    this.pitchModCents = limited;
+    this.oscillator.detune.setTargetAtTime(this.settings.fine + limited, this.context.currentTime, PITCH_SMOOTHING);
   }
 
   disconnect(): void {
@@ -71,59 +98,15 @@ export class OscillatorModule {
     this.oscillator.disconnect();
   }
 
-  private updatePitch(note: number, octave: number, semitone: number, fine: number): void {
-    this.note = note;
-    this.octave = octave;
-    this.semitone = semitone;
-    this.fine = fine;
-    this.applyPitch();
-  }
-
-  private applyPitch(): void {
-    const now = this.context.currentTime;
-    const base = midiNoteToFrequency(this.note) * semitoneRatio(this.octave * 12 + this.semitone);
-    this.oscillator.frequency.setTargetAtTime(base, now, 0.01);
-    this.oscillator.detune.setTargetAtTime(centsToDetune(this.fine + this.pitchModCents), now, 0.01);
+  private baseFrequency(settings: OscillatorSettings): number {
+    return midiNoteToFrequency(this.note) * semitoneRatio(settings.octave * 12 + settings.semitone);
   }
 
   private applyWaveform(waveform: SynthWaveform): void {
-    if (waveform === 'pulse') {
-      this.oscillator.setPeriodicWave(this.createPulseWave(0.28));
+    if (waveform === 'pulse' || waveform === 'wavetable') {
+      this.oscillator.setPeriodicWave(getPeriodicWave(this.context, waveform));
       return;
     }
-
-    if (waveform === 'wavetable') {
-      this.oscillator.setPeriodicWave(this.createWavetableWave());
-      return;
-    }
-
     this.oscillator.type = waveform;
-  }
-
-  private createPulseWave(dutyCycle: number): PeriodicWave {
-    const harmonics = 48;
-    const real = new Float32Array(harmonics);
-    const imag = new Float32Array(harmonics);
-
-    for (let n = 1; n < harmonics; n += 1) {
-      imag[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * dutyCycle);
-    }
-
-    return this.context.createPeriodicWave(real, imag, { disableNormalization: false });
-  }
-
-  private createWavetableWave(): PeriodicWave {
-    const harmonics = 32;
-    const real = new Float32Array(harmonics);
-    const imag = new Float32Array(harmonics);
-
-    for (let n = 1; n < harmonics; n += 1) {
-      const tilt = 1 / n;
-      const formant = Math.sin(n * 0.61) * 0.55 + Math.sin(n * 1.17) * 0.25;
-      imag[n] = tilt * formant;
-      real[n] = tilt * Math.cos(n * 0.37) * 0.18;
-    }
-
-    return this.context.createPeriodicWave(real, imag, { disableNormalization: false });
   }
 }

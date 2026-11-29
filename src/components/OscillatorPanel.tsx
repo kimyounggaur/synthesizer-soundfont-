@@ -1,3 +1,4 @@
+import { createDefaultEngineState } from '../store/defaults';
 import type { NoiseKind, OscillatorState, SynthWaveform } from '../types/synth';
 import { useSynthStore } from '../store/synthStore';
 import { Knob } from './ui/Knob';
@@ -5,6 +6,7 @@ import { LedButton } from './ui/LedButton';
 import { MiniDisplay } from './ui/MiniDisplay';
 import { SectionPanel } from './ui/SectionPanel';
 
+const defaults = createDefaultEngineState();
 const waveforms: SynthWaveform[] = ['sine', 'square', 'sawtooth', 'triangle', 'pulse', 'wavetable'];
 const noiseKinds: NoiseKind[] = ['white', 'pink'];
 
@@ -40,11 +42,13 @@ function WaveSelect({
 function OscBlock({
   title,
   osc,
+  defaultOsc,
   tone,
   onChange,
 }: {
   title: string;
   osc: OscillatorState;
+  defaultOsc: OscillatorState;
   tone: 'cyan' | 'violet';
   onChange: (partial: Partial<OscillatorState>) => void;
 }) {
@@ -56,10 +60,10 @@ function OscBlock({
       </div>
 
       <div className="knob-grid knob-grid-four">
-        <Knob label="Oct" min={-2} max={2} step={1} value={osc.octave} onChange={(value) => onChange({ octave: value })} tone={tone} />
-        <Knob label="Semi" min={-12} max={12} step={1} value={osc.semitone} onChange={(value) => onChange({ semitone: value })} tone={tone} />
-        <Knob label="Fine" min={-50} max={50} step={1} value={osc.fine} onChange={(value) => onChange({ fine: value })} tone={tone} />
-        <Knob label="Level" min={0} max={1} step={0.01} value={osc.level} onChange={(value) => onChange({ level: value })} displayValue={formatLevel(osc.level)} tone={tone} />
+        <Knob label="Oct" min={-2} max={2} step={1} value={osc.octave} defaultValue={defaultOsc.octave} onChange={(value) => onChange({ octave: value })} tone={tone} />
+        <Knob label="Semi" min={-12} max={12} step={1} value={osc.semitone} defaultValue={defaultOsc.semitone} onChange={(value) => onChange({ semitone: value })} tone={tone} />
+        <Knob label="Fine" min={-50} max={50} step={1} value={osc.fine} defaultValue={defaultOsc.fine} onChange={(value) => onChange({ fine: value })} tone={tone} />
+        <Knob label="Level" min={0} max={1} step={0.01} value={osc.level} defaultValue={defaultOsc.level} onChange={(value) => onChange({ level: value })} displayValue={formatLevel(osc.level)} tone={tone} />
       </div>
     </div>
   );
@@ -79,8 +83,8 @@ export function OscillatorPanel() {
     <SectionPanel title="Oscillators" eyebrow="Sound source" accent="cyan" className="osc-panel">
       <div className="oscillator-stack">
         <div className="grid gap-3 xl:grid-cols-2">
-          <OscBlock title="Osc A" osc={oscA} tone="cyan" onChange={updateOscA} />
-          <OscBlock title="Osc B" osc={oscB} tone="violet" onChange={updateOscB} />
+          <OscBlock title="Osc A" osc={oscA} defaultOsc={defaults.oscA} tone="cyan" onChange={updateOscA} />
+          <OscBlock title="Osc B" osc={oscB} defaultOsc={defaults.oscB} tone="violet" onChange={updateOscB} />
         </div>
 
         <div className="sub-module-grid">
@@ -93,8 +97,8 @@ export function OscillatorPanel() {
             </div>
             <div className="sub-controls">
               <WaveSelect label="Wave" value={subOsc.waveform} options={waveforms} onChange={(value) => updateSubOsc({ waveform: value as SynthWaveform })} />
-              <Knob label="Oct" min={-3} max={0} step={1} value={subOsc.octave} onChange={(value) => updateSubOsc({ octave: value })} tone="mint" />
-              <Knob label="Level" min={0} max={1} step={0.01} value={subOsc.level} onChange={(value) => updateSubOsc({ level: value })} displayValue={formatLevel(subOsc.level)} tone="mint" />
+              <Knob label="Oct" min={-3} max={0} step={1} value={subOsc.octave} defaultValue={defaults.subOsc.octave} onChange={(value) => updateSubOsc({ octave: value })} tone="mint" />
+              <Knob label="Level" min={0} max={1} step={0.01} value={subOsc.level} defaultValue={defaults.subOsc.level} onChange={(value) => updateSubOsc({ level: value })} displayValue={formatLevel(subOsc.level)} tone="mint" />
             </div>
           </div>
 
@@ -107,7 +111,7 @@ export function OscillatorPanel() {
             </div>
             <div className="sub-controls">
               <WaveSelect label="Type" value={noise.kind} options={noiseKinds} onChange={(value) => updateNoise({ kind: value as NoiseKind })} />
-              <Knob label="Level" min={0} max={1} step={0.01} value={noise.level} onChange={(value) => updateNoise({ level: value })} displayValue={formatLevel(noise.level)} tone="amber" />
+              <Knob label="Level" min={0} max={1} step={0.01} value={noise.level} defaultValue={defaults.noise.level} onChange={(value) => updateNoise({ level: value })} displayValue={formatLevel(noise.level)} tone="amber" />
             </div>
           </div>
         </div>

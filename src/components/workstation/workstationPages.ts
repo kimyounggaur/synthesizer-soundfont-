@@ -3,23 +3,18 @@ import type { WorkstationPageId } from '../../store/uiStore';
 export interface WorkstationPageDefinition {
   id: WorkstationPageId;
   label: string;
-  detail: string;
 }
 
 export const workstationPages: WorkstationPageDefinition[] = [
-  { id: 'program', label: 'Program', detail: '' },
-  { id: 'sample', label: 'Sample', detail: '' },
-  { id: 'synth', label: 'Hybrid', detail: '' },
-  { id: 'waveVector', label: 'Seq', detail: '' },
-  { id: 'global', label: 'Global', detail: '' },
-  { id: 'effects', label: 'Utility', detail: '' },
-  { id: 'filterAmp', label: 'Browser', detail: '' },
-  { id: 'modulation', label: 'Exit', detail: '' },
+  { id: 'program', label: 'Program' },
+  { id: 'sample', label: 'Sample' },
+  { id: 'synth', label: 'Oscillators' },
+  { id: 'filterAmp', label: 'Filter / Amp' },
+  { id: 'modulation', label: 'Modulation' },
+  { id: 'waveVector', label: 'Wave / Vector' },
+  { id: 'effects', label: 'Effects' },
+  { id: 'global', label: 'Global' },
 ];
-
-export function workstationPagePanelId(pageId: WorkstationPageId): string {
-  return `workstation-panel-${pageId}`;
-}
 
 export function workstationPageTabId(pageId: WorkstationPageId): string {
   return `workstation-tab-${pageId}`;

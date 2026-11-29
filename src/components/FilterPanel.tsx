@@ -1,9 +1,11 @@
+import { createDefaultEngineState } from '../store/defaults';
 import type { FilterKind } from '../types/synth';
 import { useSynthStore } from '../store/synthStore';
 import { Knob } from './ui/Knob';
 import { MiniDisplay } from './ui/MiniDisplay';
 import { SectionPanel } from './ui/SectionPanel';
 
+const defaults = createDefaultEngineState();
 const filterTypes: FilterKind[] = ['lowpass', 'highpass', 'bandpass', 'notch', 'ladder'];
 
 function formatPercent(value: number): string {
@@ -38,15 +40,16 @@ export function FilterPanel() {
 
         <div className="module-block module-block-cyan filter-knob-bank">
           <div className="knob-grid knob-grid-filter">
-            <Knob label="Cutoff" min={24} max={18000} step={1} value={filter.cutoff} onChange={(value) => updateFilter({ cutoff: value })} displayValue={cutoffLabel} tone="amber" />
-            <Knob label="Res" min={0.1} max={24} step={0.1} value={filter.resonance} onChange={(value) => updateFilter({ resonance: value })} tone="amber" />
-            <Knob label="Drive" min={0} max={1} step={0.01} value={filter.drive} onChange={(value) => updateFilter({ drive: value })} displayValue={formatPercent(filter.drive)} tone="amber" />
+            <Knob label="Cutoff" min={24} max={18000} step={1} value={filter.cutoff} defaultValue={defaults.filter.cutoff} scale="log" onChange={(value) => updateFilter({ cutoff: value })} displayValue={cutoffLabel} tone="amber" />
+            <Knob label="Res" min={0.1} max={24} step={0.1} value={filter.resonance} defaultValue={defaults.filter.resonance} onChange={(value) => updateFilter({ resonance: value })} tone="amber" />
+            <Knob label="Drive" min={0} max={1} step={0.01} value={filter.drive} defaultValue={defaults.filter.drive} onChange={(value) => updateFilter({ drive: value })} displayValue={formatPercent(filter.drive)} tone="amber" />
             <Knob
               label="Key"
               min={0}
               max={1}
               step={0.01}
               value={filter.keyTracking}
+              defaultValue={defaults.filter.keyTracking}
               onChange={(value) => updateFilter({ keyTracking: value })}
               displayValue={formatPercent(filter.keyTracking)}
               tone="cyan"
@@ -57,6 +60,7 @@ export function FilterPanel() {
               max={1}
               step={0.01}
               value={filter.envelopeAmount}
+              defaultValue={defaults.filter.envelopeAmount}
               onChange={(value) => updateFilter({ envelopeAmount: value })}
               displayValue={`${Math.round(filter.envelopeAmount * 100)}%`}
               tone="cyan"
