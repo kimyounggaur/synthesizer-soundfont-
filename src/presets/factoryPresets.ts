@@ -1,4 +1,6 @@
-import { createDefaultEngineState } from '../store/synthStore';
+import { createLegacyEngineDefaults } from '../store/defaults';
+import { PRESET_CATEGORIES } from '../utils/presetSchema';
+import { CURRENT_PRESET_VERSION, migrateLegacyLevels } from '../utils/presetMigration';
 import type { SampleLayerState } from '../types/soundfont';
 import { balancedFactoryPresets } from './balancedFactoryPresets';
 import { expandedFactoryPresets } from './expandedFactoryPresets';
@@ -50,31 +52,10 @@ type EngineOverrides = Omit<
 
 const createdAt = '2026-05-03T00:00:00.000Z';
 
-export const presetCategoryOrder: PresetCategory[] = [
-  'Bass',
-  'Lead',
-  'Pad',
-  'Pluck',
-  'Keys',
-  'Piano',
-  'E-Piano',
-  'Organ',
-  'Strings',
-  'Choir',
-  'Brass',
-  'Woodwind',
-  'Guitar',
-  'Bell',
-  'Mallet',
-  'Drum',
-  'Sequence',
-  'Ambient',
-  'FX',
-  'Experimental',
-];
+export const presetCategoryOrder = PRESET_CATEGORIES;
 
 function engine(overrides: EngineOverrides): SynthEngineState {
-  const defaults = createDefaultEngineState();
+  const defaults = createLegacyEngineDefaults();
   return {
     ...defaults,
     ...overrides,
@@ -126,7 +107,7 @@ export const factoryPresets: SynthPreset[] = [
     filterEnv: { attack: 0.004, decay: 0.24, sustain: 0.24, release: 0.12 },
     vectorMixer: { x: 0.32, y: 0.12 },
   }),
-  preset('prophet-round-bass', 'Prophet Round Bass', 'Bass', {
+  preset('prophet-round-bass', 'Vintage Round Bass', 'Bass', {
     oscA: { waveform: 'sawtooth', octave: -1, fine: -2, level: 0.82 },
     oscB: { waveform: 'triangle', octave: -1, fine: 5, level: 0.54 },
     subOsc: { enabled: true, waveform: 'square', octave: -2, level: 0.28 },
@@ -182,7 +163,7 @@ export const factoryPresets: SynthPreset[] = [
     filterEnv: { attack: 0.01, decay: 0.12, sustain: 0.58, release: 0.18 },
     vectorMixer: { x: 0.52, y: 0 },
   }),
-  preset('fifth-prophet-lead', 'Fifth Prophet Lead', 'Lead', {
+  preset('fifth-prophet-lead', 'Vintage Fifth Lead', 'Lead', {
     oscA: { waveform: 'sawtooth', octave: 0, fine: -7, level: 0.76 },
     oscB: { waveform: 'pulse', octave: 0, semitone: 7, fine: 7, level: 0.66 },
     subOsc: { enabled: false, level: 0 },
@@ -635,7 +616,7 @@ export const factoryPresets: SynthPreset[] = [
     vectorMixer: { x: 0.34, y: 0.28 },
   }),
 
-  preset('minilab-rubber-sub', 'MiniLab Rubber Sub', 'Bass', {
+  preset('minilab-rubber-sub', 'Compact Rubber Sub', 'Bass', {
     oscA: { waveform: 'square', octave: -1, fine: -6, level: 0.72 },
     oscB: { waveform: 'pulse', octave: -1, fine: 6, level: 0.46 },
     subOsc: { enabled: true, waveform: 'sine', octave: -2, level: 0.54 },
@@ -775,7 +756,7 @@ export const factoryPresets: SynthPreset[] = [
     vectorMixer: { x: 0.42, y: 0.24 },
     effects: [fx('cinematic-silk-pad-reverb', 'reverb', 0.36, { decay: 2.4 })],
   }),
-  preset('pink-juno-cloud', 'Pink Juno Cloud', 'Pad', {
+  preset('pink-juno-cloud', 'Pink Analog Cloud', 'Pad', {
     oscA: { waveform: 'sawtooth', octave: 0, fine: -7, level: 0.72 },
     oscB: { waveform: 'pulse', octave: 0, fine: 7, level: 0.66 },
     subOsc: { enabled: true, waveform: 'triangle', octave: -1, level: 0.12 },
@@ -1226,4 +1207,9 @@ export const factoryPresets: SynthPreset[] = [
   }),
   ...expandedFactoryPresets,
   ...balancedFactoryPresets,
-];
+].map((preset) => ({
+  ...preset,
+  version: CURRENT_PRESET_VERSION,
+  name: preset.id === 'balanced-solina-air-strings' ? 'Air String Ensemble' : preset.name,
+  engine: migrateLegacyLevels(preset.engine),
+}));

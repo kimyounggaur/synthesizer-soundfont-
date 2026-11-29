@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSynthStore } from '../store/synthStore';
+import { shouldIgnorePerformanceKey } from '../utils/keyboardInput';
 
 interface DrumPadPanelProps {
   onNoteOn: (note: number, velocity: number) => void;
   onNoteOff: (note: number) => void;
+  resetVersion: number;
 }
 
 type PadTone = 'orange' | 'blue' | 'green' | 'pink';
@@ -44,14 +46,6 @@ const drumPads: DrumPadDefinition[] = [
   { id: 'pad-16', index: 16, code: 'Digit6', keyLabel: 'S+6', shift: true, note: 55, name: 'Splash', shortName: 'SPLASH', velocity: 0.82, tone: 'blue' },
 ];
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
-}
-
 function findPadForKey(event: KeyboardEvent): DrumPadDefinition | undefined {
   return drumPads.find((pad) => {
     const matchesCode = pad.code === event.code || pad.alternateCodes?.includes(event.code);
@@ -63,8 +57,9 @@ function findPadForKey(event: KeyboardEvent): DrumPadDefinition | undefined {
   });
 }
 
-export function DrumPadPanel({ onNoteOn, onNoteOff }: DrumPadPanelProps) {
+export function DrumPadPanel({ onNoteOn, onNoteOff, resetVersion }: DrumPadPanelProps) {
   const defaultVelocity = useSynthStore((state) => state.defaultVelocity);
+  const keyboardLayout = useSynthStore((state) => state.keyboardLayout);
   const sampleLayer = useSynthStore((state) => state.sampleLayer);
   const engineMode = useSynthStore((state) => state.engineMode);
   const [activePads, setActivePads] = useState<Set<string>>(() => new Set());
@@ -128,7 +123,7 @@ export function DrumPadPanel({ onNoteOn, onNoteOff }: DrumPadPanelProps) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || isEditableTarget(event.target)) {
+      if (event.repeat || shouldIgnorePerformanceKey(event) || (keyboardLayout === 'chromatic' && !event.shiftKey)) {
         return;
       }
 
@@ -145,13 +140,20 @@ export function DrumPadPanel({ onNoteOn, onNoteOff }: DrumPadPanelProps) {
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
-      releaseTimers.current.forEach((timer) => window.clearTimeout(timer));
-      releaseTimers.current.clear();
     };
-  }, [triggerPad]);
+  }, [keyboardLayout, triggerPad]);
+
+  useEffect(() => {
+    const timers = releaseTimers.current;
+    setActivePads(new Set());
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+    };
+  }, [resetVersion]);
 
   return (
-    <section className="drum-pad-panel" aria-label="Code-style drum pad panel">
+    <section className="drum-pad-panel" aria-label="Drum pads">
       <div className="drum-pad-header">
         <div>
           <span>Drum Pad Bank</span>
@@ -173,9 +175,10 @@ export function DrumPadPanel({ onNoteOn, onNoteOff }: DrumPadPanelProps) {
                 type="button"
                 className={`drum-pad drum-pad-${pad.tone}${activePads.has(pad.id) ? ' is-active' : ''}`}
                 onPointerDown={(event) => {
-                  event.currentTarget.setPointerCapture(event.pointerId);
-                  triggerPad(pad);
+                  if (event.button === 0) triggerPad(pad);
                 }}
+                onClick={(event) => { if (event.detail === 0) triggerPad(pad); }}
+                aria-label={pad.name}
                 title={`${pad.name} / MIDI ${pad.note} / key ${pad.keyLabel}`}
               >
                 <span className="drum-pad-corner" />
@@ -192,7 +195,7 @@ export function DrumPadPanel({ onNoteOn, onNoteOff }: DrumPadPanelProps) {
         <div className="drum-pad-map">
           <div className="drum-pad-map-title">Number Key Map</div>
           <div className="drum-pad-map-line">{keyHelp}</div>
-          <div className="drum-pad-map-note">Pads 11-16 use Shift + number row.</div>
+          <div className="drum-pad-map-note">{keyboardLayout === 'chromatic' ? 'In chromatic mapping, only Shift + 1–6 triggers pads from the computer keyboard.' : 'Pads 11–16 use Shift + number row.'}</div>
         </div>
       </div>
     </section>

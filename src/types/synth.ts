@@ -157,6 +157,7 @@ export interface SynthEngineState {
 }
 
 export interface SynthPreset {
+  version?: number;
   id: string;
   name: string;
   category: SynthPresetCategory;

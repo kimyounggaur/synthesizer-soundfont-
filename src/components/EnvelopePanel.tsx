@@ -1,9 +1,11 @@
+import { createDefaultEngineState } from '../store/defaults';
 import type { EnvelopeState } from '../types/synth';
 import { useSynthStore } from '../store/synthStore';
 import { Knob } from './ui/Knob';
 import { MiniDisplay } from './ui/MiniDisplay';
 import { SectionPanel } from './ui/SectionPanel';
 
+const defaults = createDefaultEngineState();
 const controls: Array<keyof EnvelopeState> = ['attack', 'decay', 'sustain', 'release'];
 
 function formatEnvelopeValue(key: keyof EnvelopeState, value: number): string {
@@ -21,10 +23,12 @@ function labelFor(key: keyof EnvelopeState): string {
 function EnvBlock({
   title,
   env,
+  defaultEnv,
   onChange,
 }: {
   title: string;
   env: EnvelopeState;
+  defaultEnv: EnvelopeState;
   onChange: (partial: Partial<EnvelopeState>) => void;
 }) {
   return (
@@ -44,6 +48,8 @@ function EnvBlock({
             max={key === 'sustain' ? 1 : 4}
             step={key === 'sustain' ? 0.01 : 0.001}
             value={env[key]}
+            defaultValue={defaultEnv[key]}
+            scale={key === 'sustain' ? 'linear' : 'log'}
             onChange={(value) => onChange({ [key]: value })}
             displayValue={formatEnvelopeValue(key, env[key])}
             tone={key === 'sustain' ? 'amber' : 'violet'}
@@ -62,8 +68,8 @@ export function EnvelopePanel() {
   return (
     <SectionPanel title="Envelopes" eyebrow="Contour generators" accent="red" className="envelope-panel">
       <div className="envelope-grid">
-        <EnvBlock title="Amp" env={ampEnv} onChange={(partial) => updateEnvelope('ampEnv', partial)} />
-        <EnvBlock title="Filter" env={filterEnv} onChange={(partial) => updateEnvelope('filterEnv', partial)} />
+        <EnvBlock title="Amp" env={ampEnv} defaultEnv={defaults.ampEnv} onChange={(partial) => updateEnvelope('ampEnv', partial)} />
+        <EnvBlock title="Filter" env={filterEnv} defaultEnv={defaults.filterEnv} onChange={(partial) => updateEnvelope('filterEnv', partial)} />
       </div>
     </SectionPanel>
   );

@@ -1,5 +1,5 @@
 import { LFOPanel } from '../../LFOPanel';
-import { WorkstationBreadcrumb, WorkstationPageTabs, WorkstationSoftKeys, WorkstationStatusBar } from '../WorkstationLCDChrome';
+import { WorkstationBreadcrumb, WorkstationStatusBar } from '../WorkstationLCDChrome';
 
 export function ModulationPage() {
   return (
@@ -9,12 +9,10 @@ export function ModulationPage() {
           <h2>MODULATION</h2>
           <p>LFO / ROUTING / SYNC</p>
         </div>
-        <WorkstationPageTabs labels={['LFO', 'ROUTING', 'SYNC']} ariaLabel="Modulation sections" />
       </header>
 
       <WorkstationBreadcrumb items={['SYNTH', 'MODULATION', 'LFO MATRIX']} />
       <LFOPanel />
-      <WorkstationSoftKeys />
       <WorkstationStatusBar message="LFO panel ready" status="READY" />
     </div>
   );

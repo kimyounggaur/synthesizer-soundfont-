@@ -1,14 +1,13 @@
 import { useUiStore } from '../../store/uiStore';
-import { WorkstationSideButtons } from './WorkstationSideButtons';
-import { workstationPagePanelId, workstationPages, workstationPageTabId } from './workstationPages';
+import { workstationPages, workstationPageTabId } from './workstationPages';
 
 export function WorkstationTabs() {
   const activePage = useUiStore((state) => state.activeWorkstationPage);
   const setActivePage = useUiStore((state) => state.setActiveWorkstationPage);
 
   return (
-    <WorkstationSideButtons role="tablist" ariaLabel="Workstation pages">
-      {workstationPages.map((page) => {
+    <nav className="workstation-side-buttons workstation-page-tabs" role="tablist" aria-label="Workstation pages">
+      {workstationPages.map((page, index) => {
         const active = page.id === activePage;
         return (
           <button
@@ -16,16 +15,34 @@ export function WorkstationTabs() {
             id={workstationPageTabId(page.id)}
             type="button"
             role="tab"
+            tabIndex={active ? 0 : -1}
             aria-selected={active}
-            aria-controls={workstationPagePanelId(page.id)}
+            aria-controls="workstation-panel"
             className={active ? 'workstation-side-button is-active' : 'workstation-side-button'}
             onClick={() => setActivePage(page.id)}
+            onKeyDown={(event) => {
+              const length = workstationPages.length;
+              const positions: Record<string, number | undefined> = {
+                ArrowLeft: (index + length - 1) % length,
+                ArrowUp: (index + length - 1) % length,
+                ArrowRight: (index + 1) % length,
+                ArrowDown: (index + 1) % length,
+                Home: 0,
+                End: length - 1,
+              };
+              const next = positions[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              const nextPage = workstationPages[next].id;
+              setActivePage(nextPage);
+              document.getElementById(workstationPageTabId(nextPage))?.focus();
+            }}
           >
             <span>{page.label}</span>
-            {page.detail ? <strong>{page.detail}</strong> : <i className="workstation-button-led" aria-hidden="true" />}
+            <i className="workstation-button-led" aria-hidden="true" />
           </button>
         );
       })}
-    </WorkstationSideButtons>
+    </nav>
   );
 }

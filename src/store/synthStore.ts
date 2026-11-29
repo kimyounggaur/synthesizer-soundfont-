@@ -17,201 +17,24 @@ import type {
   WaveSequencerState,
   WaveStep,
 } from '../types/synth';
+import { limit, LIMITS } from '../utils/limits';
+import { sanitizeEngineState } from '../utils/presetSchema';
+import { getStoredSession, saveSession, type StorageIssue } from '../utils/presetStorage';
+import { createDefaultEngineState } from './defaults';
 
-function createDefaultWaveSteps(): WaveStep[] {
-  return Array.from({ length: 16 }, (_, index) => ({
-    id: `step-${index + 1}`,
-    waveform: index % 3 === 0 ? 'sawtooth' : index % 3 === 1 ? 'pulse' : 'wavetable',
-    pitchOffset: index % 2 === 0 ? 0 : 12,
-    level: 0.72,
-    pan: 0,
-    duration: 180,
-    crossfade: 40,
-    repeat: false,
-    skip: false,
-    reverse: false,
-  }));
-}
+export { createDefaultEngineState, createDefaultPartMixerState, createDefaultSampleLayerState } from './defaults';
 
-export function createDefaultSampleLayerState(): SampleLayerState {
-  return {
-    enabled: false,
-    bankId: null,
-    presetId: null,
-    level: 0.85,
-    attack: 0.003,
-    decay: 0.2,
-    sustain: 1,
-    release: 0.6,
-    filterEnabled: false,
-    filterCutoff: 12000,
-    filterResonance: 0.8,
-    oneShot: false,
-    preload: true,
-    zoneOverrides: {},
-  };
-}
+export type KeyboardLayout = 'piano' | 'chromatic';
 
-export function createDefaultPartMixerState(): PartMixerState {
-  return {
-    parts: [
-      {
-        id: 'synth',
-        name: 'Synth',
-        enabled: true,
-        level: 1,
-        pan: 0,
-      },
-      {
-        id: 'sample',
-        name: 'Sample',
-        enabled: true,
-        level: 1,
-        pan: 0,
-      },
-      {
-        id: 'drum',
-        name: 'Drum',
-        enabled: true,
-        level: 1,
-        pan: 0,
-      },
-      {
-        id: 'fxReturn',
-        name: 'FX Return',
-        enabled: true,
-        level: 1,
-        pan: 0,
-      },
-    ],
-  };
-}
-
-export function createDefaultEngineState(): SynthEngineState {
-  return {
-    engineMode: 'synth',
-    masterVolume: 0.72,
-    bpm: 118,
-    polyphony: 8,
-    pitchBend: 0,
-    modWheel: 0,
-    oscA: {
-      waveform: 'sawtooth',
-      octave: 0,
-      semitone: 0,
-      fine: 0,
-      level: 0.84,
-    },
-    oscB: {
-      waveform: 'pulse',
-      octave: 0,
-      semitone: 7,
-      fine: -6,
-      level: 0.62,
-    },
-    subOsc: {
-      enabled: true,
-      waveform: 'square',
-      octave: -1,
-      level: 0.24,
-    },
-    noise: {
-      enabled: false,
-      kind: 'white',
-      level: 0.08,
-    },
-    filter: {
-      type: 'ladder',
-      cutoff: 1800,
-      resonance: 4.2,
-      drive: 0.18,
-      keyTracking: 0.2,
-      envelopeAmount: 0.22,
-    },
-    ampEnv: {
-      attack: 0.012,
-      decay: 0.18,
-      sustain: 0.7,
-      release: 0.28,
-    },
-    filterEnv: {
-      attack: 0.018,
-      decay: 0.22,
-      sustain: 0.42,
-      release: 0.2,
-    },
-    lfo1: {
-      waveform: 'triangle',
-      rate: 4,
-      depth: 0,
-      target: 'filterCutoff',
-      sync: 'free',
-      syncValue: '1/4',
-    },
-    lfo2: {
-      waveform: 'sine',
-      rate: 0.3,
-      depth: 0,
-      target: 'pan',
-      sync: 'free',
-      syncValue: '1/2',
-    },
-    waveSequencer: {
-      enabled: false,
-      tempoSync: true,
-      steps: createDefaultWaveSteps(),
-      currentStep: 0,
-    },
-    vectorMixer: {
-      x: 0.48,
-      y: 0.08,
-    },
-    partMixer: createDefaultPartMixerState(),
-    sampleLayer: createDefaultSampleLayerState(),
-    effects: [],
-    currentPreset: null,
-  };
-}
-
-function normalizePartMixerState(partMixer: Partial<PartMixerState> | undefined): PartMixerState {
-  const defaults = createDefaultPartMixerState();
-  return {
-    parts: defaults.parts.map((defaultPart) => {
-      const incoming = partMixer?.parts?.find((part) => part.id === defaultPart.id);
-      return incoming ? { ...defaultPart, ...incoming } : defaultPart;
-    }),
-  };
-}
-
-export function normalizeEngineState(engine: Partial<SynthEngineState>): SynthEngineState {
-  const defaults = createDefaultEngineState();
-  return {
-    ...defaults,
-    ...engine,
-    oscA: { ...defaults.oscA, ...engine.oscA },
-    oscB: { ...defaults.oscB, ...engine.oscB },
-    subOsc: { ...defaults.subOsc, ...engine.subOsc },
-    noise: { ...defaults.noise, ...engine.noise },
-    filter: { ...defaults.filter, ...engine.filter },
-    ampEnv: { ...defaults.ampEnv, ...engine.ampEnv },
-    filterEnv: { ...defaults.filterEnv, ...engine.filterEnv },
-    lfo1: { ...defaults.lfo1, ...engine.lfo1 },
-    lfo2: { ...defaults.lfo2, ...engine.lfo2 },
-    waveSequencer: {
-      ...defaults.waveSequencer,
-      ...engine.waveSequencer,
-      steps: engine.waveSequencer?.steps ?? defaults.waveSequencer.steps,
-    },
-    vectorMixer: { ...defaults.vectorMixer, ...engine.vectorMixer },
-    partMixer: normalizePartMixerState(engine.partMixer),
-    sampleLayer: { ...defaults.sampleLayer, ...engine.sampleLayer },
-    effects: engine.effects ?? defaults.effects,
-  };
+export function normalizeEngineState(engine: unknown): SynthEngineState {
+  return sanitizeEngineState(engine).engine;
 }
 
 export interface SynthStore extends SynthEngineState {
   activeNotes: Record<number, number>;
   keyboardOctave: number;
+  keyboardLayout: KeyboardLayout;
+  sessionStorageIssue: StorageIssue | null;
   defaultVelocity: number;
   setEngineMode: (mode: EngineMode) => void;
   updateOscA: (partial: Partial<OscillatorState>) => void;
@@ -245,6 +68,7 @@ export interface SynthStore extends SynthEngineState {
   setPitchBend: (value: number) => void;
   setModWheel: (value: number) => void;
   setKeyboardOctave: (value: number) => void;
+  setKeyboardLayout: (layout: KeyboardLayout) => void;
   setDefaultVelocity: (value: number) => void;
   setActiveNote: (note: number, velocity: number) => void;
   clearActiveNote: (note: number) => void;
@@ -252,6 +76,7 @@ export interface SynthStore extends SynthEngineState {
 }
 
 const defaultEngine = createDefaultEngineState();
+const storedSession = getStoredSession();
 
 function reorder<T>(items: T[], from: number, to: number): T[] {
   const copy = [...items];
@@ -261,10 +86,12 @@ function reorder<T>(items: T[], from: number, to: number): T[] {
 }
 
 export const useSynthStore = create<SynthStore>((set) => ({
-  ...defaultEngine,
+  ...(storedSession.session?.engine ?? defaultEngine),
   activeNotes: {},
-  keyboardOctave: 3,
-  defaultVelocity: 0.82,
+  keyboardOctave: storedSession.session?.keyboardOctave ?? 3,
+  keyboardLayout: storedSession.session?.keyboardLayout ?? 'piano',
+  defaultVelocity: storedSession.session?.defaultVelocity ?? 0.82,
+  sessionStorageIssue: storedSession.issue,
   setEngineMode: (mode) => set({ engineMode: mode }),
   updateOscA: (partial) => set((state) => ({ oscA: { ...state.oscA, ...partial } })),
   updateOscB: (partial) => set((state) => ({ oscB: { ...state.oscB, ...partial } })),
@@ -360,13 +187,14 @@ export const useSynthStore = create<SynthStore>((set) => ({
   loadPreset: (preset) => set({ ...normalizeEngineState(preset.engine), currentPreset: preset.id, activeNotes: {} }),
   savePreset: (id) => set({ currentPreset: id }),
   resetSynth: () => set({ ...createDefaultEngineState(), activeNotes: {} }),
-  setMasterVolume: (value) => set({ masterVolume: value }),
-  setBpm: (value) => set({ bpm: value }),
-  setPolyphony: (value) => set({ polyphony: value }),
-  setPitchBend: (value) => set({ pitchBend: Math.min(1, Math.max(-1, value)) }),
-  setModWheel: (value) => set({ modWheel: Math.min(1, Math.max(0, value)) }),
-  setKeyboardOctave: (value) => set({ keyboardOctave: Math.min(6, Math.max(1, value)) }),
-  setDefaultVelocity: (value) => set({ defaultVelocity: Math.min(1, Math.max(0.05, value)) }),
+  setMasterVolume: (value) => set((state) => ({ masterVolume: limit(value, LIMITS.masterVolume, state.masterVolume) })),
+  setBpm: (value) => set((state) => ({ bpm: Math.round(limit(value, LIMITS.bpm, state.bpm)) })),
+  setPolyphony: (value) => set((state) => ({ polyphony: Math.round(limit(value, LIMITS.polyphony, state.polyphony)) })),
+  setPitchBend: (value) => set({ pitchBend: limit(value, { min: -1, max: 1 }, 0) }),
+  setModWheel: (value) => set({ modWheel: limit(value, { min: 0, max: 1 }, 0) }),
+  setKeyboardOctave: (value) => set((state) => ({ keyboardOctave: Math.round(limit(value, LIMITS.keyboardOctave, state.keyboardOctave)) })),
+  setKeyboardLayout: (layout) => set({ keyboardLayout: layout }),
+  setDefaultVelocity: (value) => set((state) => ({ defaultVelocity: limit(value, LIMITS.velocity, state.defaultVelocity) })),
   setActiveNote: (note, velocity) => set((state) => ({ activeNotes: { ...state.activeNotes, [note]: velocity } })),
   clearActiveNote: (note) =>
     set((state) => {
@@ -401,4 +229,39 @@ export function selectEngineState(state: SynthStore): SynthEngineState {
     effects: state.effects,
     currentPreset: state.currentPreset,
   };
+}
+
+const persistentEngineKeys = (Object.keys(defaultEngine) as Array<keyof SynthEngineState>)
+  .filter((key) => key !== 'pitchBend' && key !== 'modWheel');
+
+if (typeof window !== 'undefined') {
+  let pendingSave: number | undefined;
+
+  const flushSession = () => {
+    if (pendingSave === undefined) return;
+    window.clearTimeout(pendingSave);
+    pendingSave = undefined;
+
+    const state = useSynthStore.getState();
+    const issue = saveSession({
+      engine: selectEngineState(state),
+      keyboardOctave: state.keyboardOctave,
+      keyboardLayout: state.keyboardLayout,
+      defaultVelocity: state.defaultVelocity,
+    });
+    if (state.sessionStorageIssue !== issue) {
+      useSynthStore.setState({ sessionStorageIssue: issue });
+    }
+  };
+
+  useSynthStore.subscribe((state, previous) => {
+    const changed = state.keyboardOctave !== previous.keyboardOctave ||
+      state.keyboardLayout !== previous.keyboardLayout ||
+      state.defaultVelocity !== previous.defaultVelocity ||
+      persistentEngineKeys.some((key) => state[key] !== previous[key]);
+    if (!changed) return;
+    if (pendingSave !== undefined) window.clearTimeout(pendingSave);
+    pendingSave = window.setTimeout(flushSession, 250);
+  });
+  window.addEventListener('pagehide', flushSession);
 }

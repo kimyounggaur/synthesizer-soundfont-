@@ -1,35 +1,314 @@
 import type { EffectState, EffectType } from '../types/synth';
+import { clamp } from '../utils/audioMath';
+import { effectEngineFallbackParams, effectParamSpecs, isSerialEffect } from './effectSpecs';
 
-export interface EffectModule {
-  id: string;
-  type: EffectType;
-  enabled: boolean;
+const parameterSmoothing = 0.02;
+
+type EffectReader = (name: string) => number;
+type SetAudioParameter = (parameter: AudioParam, value: number) => void;
+
+interface Processor {
   input: AudioNode;
   output: AudioNode;
-  connect(destination: AudioNode): void;
-  disconnect(): void;
-  setParam(name: string, value: number): void;
+  nodes: AudioNode[];
+  oscillators?: OscillatorNode[];
+  update(read: EffectReader, set: SetAudioParameter, amount: number): void;
+}
+
+class EffectUnit {
+  readonly input: GainNode;
+  readonly output: GainNode;
+
+  private readonly processor: Processor;
+  private readonly dry: GainNode | null;
+  private readonly wet: GainNode | null;
+  private readonly lastValues = new Map<AudioParam, number>();
+
+  constructor(private readonly context: BaseAudioContext, readonly type: EffectType, effect: EffectState) {
+    this.input = context.createGain();
+    this.output = context.createGain();
+    this.processor = createProcessor(context, type);
+    this.input.connect(this.processor.input);
+
+    if (isSerialEffect(type)) {
+      this.dry = null;
+      this.wet = null;
+      this.processor.output.connect(this.output);
+    } else {
+      this.dry = context.createGain();
+      this.wet = context.createGain();
+      this.input.connect(this.dry);
+      this.dry.connect(this.output);
+      this.processor.output.connect(this.wet);
+      this.wet.connect(this.output);
+    }
+
+    this.update(effect, true);
+    this.processor.oscillators?.forEach((oscillator) => oscillator.start());
+  }
+
+  update(effect: EffectState, initial = false): void {
+    const set: SetAudioParameter = (parameter, value) => {
+      if (this.lastValues.get(parameter) === value) return;
+      this.lastValues.set(parameter, value);
+      if (initial) {
+        parameter.value = value;
+      } else {
+        parameter.setTargetAtTime(value, this.context.currentTime, parameterSmoothing);
+      }
+    };
+
+    const defaults = effectEngineFallbackParams[this.type];
+    const read: EffectReader = (name) => {
+      const supplied = effect.params[name];
+      const range = effectParamSpecs[name];
+      return clamp(Number.isFinite(supplied) ? supplied : defaults[name], range.min, range.max);
+    };
+    const amount = clamp(effect.wet, 0, 1);
+    if (this.wet && this.dry) {
+      set(this.wet.gain, amount);
+      set(this.dry.gain, 1 - amount);
+    }
+    this.processor.update(read, set, amount);
+  }
+
+  dispose(): void {
+    this.processor.oscillators?.forEach((oscillator) => oscillator.stop());
+    this.input.disconnect();
+    this.output.disconnect();
+    this.dry?.disconnect();
+    this.wet?.disconnect();
+    this.processor.nodes.forEach((node) => node.disconnect());
+  }
+}
+
+function modulate(context: BaseAudioContext, parameters: AudioParam[]) {
+  const oscillator = context.createOscillator();
+  const depth = context.createGain();
+  oscillator.connect(depth);
+  parameters.forEach((parameter) => depth.connect(parameter));
+  return { oscillator, depth };
+}
+
+function createDelay(context: BaseAudioContext, type: EffectType): Processor {
+  const delay = context.createDelay(2);
+  const feedback = context.createGain();
+  delay.connect(feedback);
+  feedback.connect(delay);
+  const modulation = type === 'delay' ? null : modulate(context, [delay.delayTime]);
+  const nodes = [delay, feedback];
+  return {
+    input: delay,
+    output: delay,
+    nodes: modulation ? [...nodes, modulation.oscillator, modulation.depth] : nodes,
+    oscillators: modulation ? [modulation.oscillator] : undefined,
+    update(read, set) {
+      const time = read('time');
+      set(delay.delayTime, time);
+      set(feedback.gain, read('feedback'));
+      if (modulation) {
+        const maxDepth = Math.min(time * 0.6, type === 'chorus' ? 0.014 : 0.01);
+        set(modulation.oscillator.frequency, read('rate'));
+        set(modulation.depth.gain, read('depth') * maxDepth);
+      }
+    },
+  };
+}
+
+function createShaper(context: BaseAudioContext, type: EffectType): Processor {
+  const shaper = context.createWaveShaper();
+  shaper.oversample = type === 'bitcrusher' ? 'none' : '2x';
+  let previousDrive = Number.NaN;
+  let previousAmount = Number.NaN;
+  return {
+    input: shaper,
+    output: shaper,
+    nodes: [shaper],
+    update(read, _set, amount) {
+      const drive = read('drive');
+      const shapeAmount = type === 'bitcrusher' ? 1 : amount;
+      if (drive === previousDrive && shapeAmount === previousAmount) return;
+      previousDrive = drive;
+      previousAmount = shapeAmount;
+
+      const curve = new Float32Array(1025);
+      const strength = drive * 40;
+      const steps = strength + 1;
+      for (let index = 0; index < curve.length; index += 1) {
+        const input = index * 2 / (curve.length - 1) - 1;
+        const shaped = type === 'bitcrusher'
+          ? Math.round(input * steps) / steps
+          : ((1 + strength) * input) / (1 + strength * Math.abs(input));
+        curve[index] = input + (shaped - input) * shapeAmount;
+      }
+      shaper.curve = curve;
+    },
+  };
+}
+
+function createReverb(context: BaseAudioContext): Processor {
+  const convolver = context.createConvolver();
+  let previousDecay = Number.NaN;
+  return {
+    input: convolver,
+    output: convolver,
+    nodes: [convolver],
+    update(read) {
+      const decay = read('decay');
+      if (decay === previousDecay) return;
+      previousDecay = decay;
+
+      const length = Math.floor(context.sampleRate * decay);
+      const impulse = context.createBuffer(2, length, context.sampleRate);
+      for (let channel = 0; channel < impulse.numberOfChannels; channel += 1) {
+        const samples = impulse.getChannelData(channel);
+        for (let index = 0; index < length; index += 1) {
+          samples[index] = (Math.random() * 2 - 1) * (1 - index / length) ** 2;
+        }
+      }
+      convolver.buffer = impulse;
+    },
+  };
+}
+
+function createPhaser(context: BaseAudioContext): Processor {
+  const filters = Array.from({ length: 4 }, () => {
+    const filter = context.createBiquadFilter();
+    filter.type = 'allpass';
+    return filter;
+  });
+  for (let index = 1; index < filters.length; index += 1) {
+    filters[index - 1].connect(filters[index]);
+  }
+  const { oscillator, depth } = modulate(context, filters.map((filter) => filter.detune));
+  return {
+    input: filters[0],
+    output: filters[filters.length - 1],
+    nodes: [...filters, oscillator, depth],
+    oscillators: [oscillator],
+    update(read, set) {
+      const frequency = read('frequency');
+      const q = read('q');
+      filters.forEach((filter, index) => {
+        set(filter.frequency, frequency * (0.7 + index * 0.2));
+        set(filter.Q, q);
+      });
+      set(oscillator.frequency, read('rate'));
+      set(depth.gain, read('depth') * 1800);
+    },
+  };
+}
+
+function createEq(context: BaseAudioContext): Processor {
+  const filter = context.createBiquadFilter();
+  filter.type = 'peaking';
+  return {
+    input: filter,
+    output: filter,
+    nodes: [filter],
+    update(read, set, amount) {
+      set(filter.frequency, read('frequency'));
+      set(filter.Q, read('q'));
+      set(filter.gain, read('gain') * amount);
+    },
+  };
+}
+
+function createCompressor(context: BaseAudioContext): Processor {
+  const compressor = context.createDynamicsCompressor();
+  return {
+    input: compressor,
+    output: compressor,
+    nodes: [compressor],
+    update(read, set, amount) {
+      set(compressor.threshold, read('threshold'));
+      set(compressor.ratio, 1 + (read('ratio') - 1) * amount);
+    },
+  };
+}
+
+function createAutoPan(context: BaseAudioContext): Processor {
+  const panner = context.createStereoPanner();
+  const { oscillator, depth } = modulate(context, [panner.pan]);
+  return {
+    input: panner,
+    output: panner,
+    nodes: [panner, oscillator, depth],
+    oscillators: [oscillator],
+    update(read, set) {
+      set(oscillator.frequency, read('rate'));
+      set(depth.gain, read('depth'));
+    },
+  };
+}
+
+function createProcessor(context: BaseAudioContext, type: EffectType): Processor {
+  switch (type) {
+    case 'distortion':
+    case 'bitcrusher':
+      return createShaper(context, type);
+    case 'reverb':
+      return createReverb(context);
+    case 'phaser':
+      return createPhaser(context);
+    case 'eq':
+      return createEq(context);
+    case 'compressor':
+      return createCompressor(context);
+    case 'autoPan':
+      return createAutoPan(context);
+    default:
+      return createDelay(context, type);
+  }
 }
 
 export class EffectsChain {
   readonly input: GainNode;
   readonly output: GainNode;
 
-  private readonly context: AudioContext;
-  private effects: EffectState[] = [];
-  private nodes: AudioNode[] = [];
+  private effects: EffectState[] | null = null;
+  private readonly units = new Map<string, EffectUnit>();
+  private order: EffectUnit[] | null = null;
 
-  constructor(context: AudioContext, effects: EffectState[] = []) {
-    this.context = context;
+  constructor(private readonly context: BaseAudioContext, effects: EffectState[] = []) {
     this.input = context.createGain();
     this.output = context.createGain();
-    this.effects = effects;
-    this.rebuild();
+    this.update(effects);
   }
 
   update(effects: EffectState[]): void {
+    if (effects === this.effects) return;
+    const previous = this.effects;
     this.effects = effects;
-    this.rebuild();
+
+    const active = new Set<string>();
+    const nextOrder: EffectUnit[] = [];
+    for (const effect of effects) {
+      if (!effect.enabled || active.has(effect.id)) continue;
+      active.add(effect.id);
+
+      let unit = this.units.get(effect.id);
+      if (unit?.type === effect.type) {
+        if (previous?.find((item) => item.id === effect.id) !== effect) unit.update(effect);
+      } else {
+        unit?.dispose();
+        unit = new EffectUnit(this.context, effect.type, effect);
+        this.units.set(effect.id, unit);
+      }
+      nextOrder.push(unit);
+    }
+
+    for (const [id, unit] of this.units) {
+      if (!active.has(id)) {
+        unit.dispose();
+        this.units.delete(id);
+      }
+    }
+
+    // Keep the internal state of existing delay and reverb nodes across edits.
+    if (nextOrder.length !== this.order?.length || nextOrder.some((unit, index) => unit !== this.order?.[index])) {
+      this.rewire(nextOrder);
+    }
   }
 
   connect(destination: AudioNode): void {
@@ -39,173 +318,22 @@ export class EffectsChain {
   disconnect(): void {
     this.input.disconnect();
     this.output.disconnect();
-    this.disconnectNodes();
+    this.units.forEach((unit) => unit.dispose());
+    this.units.clear();
+    this.order = null;
+    this.effects = null;
   }
 
-  private rebuild(): void {
-    this.disconnectNodes();
+  private rewire(order: EffectUnit[]): void {
+    this.input.disconnect();
+    this.order?.forEach((unit) => unit.output.disconnect());
 
     let cursor: AudioNode = this.input;
-    const activeEffects = this.effects.filter((effect) => effect.enabled);
-
-    for (const effect of activeEffects) {
-      const wet = this.context.createGain();
-      const dry = this.context.createGain();
-      const mix = this.context.createGain();
-      const module = this.createModule(effect);
-
-      const amount = Math.min(1, Math.max(0, effect.wet));
-      wet.gain.value = amount;
-      dry.gain.value = 1 - amount;
-
-      cursor.connect(dry);
-      dry.connect(mix);
-      cursor.connect(module.input);
-      module.output.connect(wet);
-      wet.connect(mix);
-
-      this.nodes.push(wet, dry, mix, ...module.nodes);
-      cursor = mix;
+    for (const unit of order) {
+      cursor.connect(unit.input);
+      cursor = unit.output;
     }
-
     cursor.connect(this.output);
-  }
-
-  private disconnectNodes(): void {
-    for (const node of [this.input, ...this.nodes]) {
-      try {
-        node.disconnect();
-      } catch {
-        // Some nodes may already be disconnected after a rebuild.
-      }
-    }
-    this.nodes = [];
-  }
-
-  private createModule(effect: EffectState): { input: AudioNode; output: AudioNode; nodes: AudioNode[] } {
-    if (effect.type === 'delay' || effect.type === 'flanger' || effect.type === 'chorus') {
-      return this.createDelayModule(effect);
-    }
-    if (effect.type === 'distortion' || effect.type === 'bitcrusher') {
-      return this.createDistortionModule(effect);
-    }
-    if (effect.type === 'reverb') {
-      return this.createReverbModule(effect);
-    }
-    if (effect.type === 'phaser') {
-      return this.createFilterModule(effect, 'allpass');
-    }
-    if (effect.type === 'eq') {
-      return this.createFilterModule(effect, 'peaking');
-    }
-    if (effect.type === 'compressor') {
-      return this.createCompressorModule(effect);
-    }
-    if (effect.type === 'autoPan') {
-      return this.createAutoPanModule(effect);
-    }
-    return this.createDelayModule(effect);
-  }
-
-  private createDelayModule(effect: EffectState): { input: AudioNode; output: AudioNode; nodes: AudioNode[] } {
-    const input = this.context.createGain();
-    const delay = this.context.createDelay(2);
-    const feedback = this.context.createGain();
-    const output = this.context.createGain();
-    const baseTime = effect.type === 'flanger' ? 0.012 : effect.type === 'chorus' ? 0.026 : 0.28;
-
-    delay.delayTime.value = Math.min(1.2, Math.max(0.002, effect.params.time ?? baseTime));
-    feedback.gain.value = Math.min(0.86, Math.max(0, effect.params.feedback ?? 0.28));
-
-    input.connect(delay);
-    delay.connect(feedback);
-    feedback.connect(delay);
-    delay.connect(output);
-    return { input, output, nodes: [input, delay, feedback, output] };
-  }
-
-  private createDistortionModule(effect: EffectState): { input: AudioNode; output: AudioNode; nodes: AudioNode[] } {
-    const input = this.context.createGain();
-    const shaper = this.context.createWaveShaper();
-    const output = this.context.createGain();
-    const drive = Math.max(1, (effect.params.drive ?? 0.45) * 40 + 1);
-    const samples = 512;
-    const curve = new Float32Array(samples);
-
-    for (let i = 0; i < samples; i += 1) {
-      const x = (i * 2) / (samples - 1) - 1;
-      curve[i] = effect.type === 'bitcrusher' ? Math.round(x * drive) / drive : ((1 + drive) * x) / (1 + drive * Math.abs(x));
-    }
-
-    shaper.curve = curve;
-    shaper.oversample = '2x';
-    input.connect(shaper);
-    shaper.connect(output);
-    return { input, output, nodes: [input, shaper, output] };
-  }
-
-  private createReverbModule(effect: EffectState): { input: AudioNode; output: AudioNode; nodes: AudioNode[] } {
-    const input = this.context.createGain();
-    const convolver = this.context.createConvolver();
-    const output = this.context.createGain();
-    convolver.buffer = this.createImpulse(effect.params.decay ?? 1.6);
-    input.connect(convolver);
-    convolver.connect(output);
-    return { input, output, nodes: [input, convolver, output] };
-  }
-
-  private createFilterModule(effect: EffectState, type: BiquadFilterType): { input: AudioNode; output: AudioNode; nodes: AudioNode[] } {
-    const input = this.context.createGain();
-    const filter = this.context.createBiquadFilter();
-    const output = this.context.createGain();
-    filter.type = type;
-    filter.frequency.value = effect.params.frequency ?? 900;
-    filter.Q.value = effect.params.q ?? 4;
-    filter.gain.value = effect.params.gain ?? 0;
-    input.connect(filter);
-    filter.connect(output);
-    return { input, output, nodes: [input, filter, output] };
-  }
-
-  private createCompressorModule(effect: EffectState): { input: AudioNode; output: AudioNode; nodes: AudioNode[] } {
-    const input = this.context.createGain();
-    const compressor = this.context.createDynamicsCompressor();
-    const output = this.context.createGain();
-    compressor.threshold.value = effect.params.threshold ?? -22;
-    compressor.ratio.value = effect.params.ratio ?? 4;
-    input.connect(compressor);
-    compressor.connect(output);
-    return { input, output, nodes: [input, compressor, output] };
-  }
-
-  private createAutoPanModule(effect: EffectState): { input: AudioNode; output: AudioNode; nodes: AudioNode[] } {
-    const input = this.context.createGain();
-    const panner = this.context.createStereoPanner();
-    const output = this.context.createGain();
-    const lfo = this.context.createOscillator();
-    const depth = this.context.createGain();
-    lfo.frequency.value = effect.params.rate ?? 0.45;
-    depth.gain.value = Math.min(1, Math.max(0, effect.params.depth ?? 0.65));
-    lfo.connect(depth);
-    depth.connect(panner.pan);
-    lfo.start();
-    input.connect(panner);
-    panner.connect(output);
-    return { input, output, nodes: [input, panner, output, lfo, depth] };
-  }
-
-  private createImpulse(decay: number): AudioBuffer {
-    const seconds = Math.min(5, Math.max(0.2, decay));
-    const length = Math.floor(this.context.sampleRate * seconds);
-    const buffer = this.context.createBuffer(2, length, this.context.sampleRate);
-
-    for (let channel = 0; channel < 2; channel += 1) {
-      const data = buffer.getChannelData(channel);
-      for (let i = 0; i < length; i += 1) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2;
-      }
-    }
-
-    return buffer;
+    this.order = order;
   }
 }

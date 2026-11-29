@@ -84,7 +84,6 @@ function getMixerPart(parts: PartMixerPartState[], partId: PartMixerPartId): Par
 }
 
 export function WorkstationSliderRack() {
-  const masterVolume = useSynthStore((state) => state.masterVolume);
   const sampleLayer = useSynthStore((state) => state.sampleLayer);
   const mixerParts = useSynthStore((state) => state.partMixer.parts);
   const filter = useSynthStore((state) => state.filter);
@@ -93,7 +92,6 @@ export function WorkstationSliderRack() {
   const vectorMixer = useSynthStore((state) => state.vectorMixer);
   const modWheel = useSynthStore((state) => state.modWheel);
   const effects = useSynthStore((state) => state.effects);
-  const setMasterVolume = useSynthStore((state) => state.setMasterVolume);
   const updateNoise = useSynthStore((state) => state.updateNoise);
   const updatePartMixerPart = useSynthStore((state) => state.updatePartMixerPart);
   const updateSampleLayer = useSynthStore((state) => state.updateSampleLayer);
@@ -166,7 +164,6 @@ export function WorkstationSliderRack() {
 
       <section className="workstation-slider-section">
         <h3>Mixer Sliders</h3>
-        <SliderBar label="Master" value={masterVolume} min={0} max={1} step={0.01} displayValue={formatPercent(masterVolume)} detail="Main out" onChange={setMasterVolume} />
         {mixerPartIds.map((partId) => {
           const part = getMixerPart(mixerParts, partId);
           const label = mixerPartLabels[partId];

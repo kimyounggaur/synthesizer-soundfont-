@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { MeterSnapshot } from '../types/synth';
 
 interface OutputMeterProps {
@@ -81,4 +82,37 @@ export function OutputMeter({ meter, compact = false, onTestTone }: OutputMeterP
       </div>
     </section>
   );
+}
+
+export function LiveOutputMeter({ readMeter, onTestTone }: { readMeter: () => MeterSnapshot; onTestTone: () => void }) {
+  const [meter, setMeter] = useState(readMeter);
+
+  useEffect(() => {
+    let peak = 0;
+    let rms = 0;
+    let clipUntil = 0;
+    let lastMeter: MeterSnapshot | undefined;
+
+    const interval = window.setInterval(() => {
+      const time = performance.now();
+      const next = readMeter();
+      peak = Math.max(peak * 0.62, next.peak);
+      rms = Math.max(rms * 0.62, next.rms);
+      if (next.clipping) clipUntil = time + 500;
+      const displayed: MeterSnapshot = {
+        ...next,
+        peak: peak < 0.0001 ? 0 : peak,
+        rms: rms < 0.0001 ? 0 : rms,
+        clipping: time < clipUntil,
+      };
+      if (!lastMeter || (Object.keys(displayed) as (keyof MeterSnapshot)[]).some((key) => displayed[key] !== lastMeter?.[key])) {
+        setMeter(displayed);
+        lastMeter = displayed;
+      }
+    }, 72);
+
+    return () => window.clearInterval(interval);
+  }, [readMeter]);
+
+  return <OutputMeter meter={meter} compact onTestTone={onTestTone} />;
 }

@@ -22,7 +22,7 @@ export const useUiStore = create<UiStore>((set) => ({
   programCategory: 'All',
   selectedSampleZoneId: null,
   setActiveWorkstationPage: (page) => set({ activeWorkstationPage: page }),
-  setProgramBankId: (bankId) => set({ programBankId: bankId }),
+  setProgramBankId: (bankId) => set((state) => state.programBankId === bankId ? state : { programBankId: bankId, programCategory: 'All' }),
   setProgramCategory: (category) => set({ programCategory: category }),
   setSelectedSampleZoneId: (zoneId) => set({ selectedSampleZoneId: zoneId }),
 }));

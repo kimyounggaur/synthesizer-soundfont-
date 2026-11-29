@@ -1,20 +1,21 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { getCachedSampleBank, getCachedSamplePreset, loadPublicSampleBanks } from '../../../samples/sampleBankLibrary';
+import { useEffect, useMemo, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { getCachedSampleBank, getCachedSampleBankManifests, getCachedSamplePreset, loadPublicSampleBanks } from '../../../samples/sampleBankLibrary';
+import { generatedSamplePrefix, subscribeToSampleSources, usesFallbackSample } from '../../../samples/sampleSources';
+import { createDefaultSampleLayerState } from '../../../store/defaults';
 import { useSynthStore } from '../../../store/synthStore';
 import { useUiStore } from '../../../store/uiStore';
-import type { EngineMode, SampleBankManifest, SampleCategory, SamplePresetDefinition } from '../../../types/soundfont';
+import type { SampleBankManifest, SampleCategory, SamplePresetDefinition } from '../../../types/soundfont';
 import { mergeSampleZoneOverride } from '../../../utils/sampleZoneUtils';
 import { Knob } from '../../ui/Knob';
 import { LedButton } from '../../ui/LedButton';
 import { MiniDisplay } from '../../ui/MiniDisplay';
-import { WorkstationBreadcrumb, WorkstationPageTabs, WorkstationSoftKeys, WorkstationStatusBar, type WorkstationStatus } from '../WorkstationLCDChrome';
+import { WorkstationBreadcrumb, WorkstationStatusBar, type WorkstationStatus } from '../WorkstationLCDChrome';
 
 type SampleFilter = SampleCategory | 'All';
 
 interface BrowserSamplePreset {
   bankId: string;
   bankName: string;
-  bankLicense: string;
   preset: SamplePresetDefinition;
 }
 
@@ -22,7 +23,7 @@ interface SamplePageProps {
   onAuditionNote?: (note: number, velocity: number, durationMs?: number) => void;
 }
 
-const engineModes: EngineMode[] = ['synth', 'sample', 'hybrid'];
+const layerDefaults = createDefaultSampleLayerState();
 const sampleCategoryOrder: SampleCategory[] = [
   'Piano',
   'E-Piano',
@@ -39,10 +40,6 @@ const sampleCategoryOrder: SampleCategory[] = [
   'FX',
   'Experimental',
 ];
-
-function modeLabel(mode: EngineMode): string {
-  return mode === 'synth' ? 'Synth' : mode === 'sample' ? 'Sample' : 'Hybrid';
-}
 
 function formatTime(value: number): string {
   return value >= 1 ? `${value.toFixed(2)}s` : `${Math.round(value * 1000)}ms`;
@@ -86,40 +83,13 @@ function ratioFromPointer(track: HTMLElement, clientX: number): number {
   return clampNumber((clientX - rect.left) / rect.width, 0, 1);
 }
 
-function isGeneratedSampleUrl(url: string): boolean {
-  return url.startsWith('generated://') || url.startsWith('data:');
-}
-
-function sampleZoneUrlForUi(bankId: string, zoneUrl: string): string {
-  if (isGeneratedSampleUrl(zoneUrl) || /^https?:\/\//i.test(zoneUrl)) {
-    return zoneUrl;
-  }
-
-  return `${import.meta.env.BASE_URL}soundfonts/${bankId}/${zoneUrl}`;
-}
-
-async function presetWillUseFallbackForUi(bankId: string, preset: SamplePresetDefinition): Promise<boolean> {
-  const probeZone = preset.zones.find((zone) => !isGeneratedSampleUrl(zone.url));
-  if (!probeZone) {
-    return false;
-  }
-
-  try {
-    const response = await fetch(sampleZoneUrlForUi(bankId, probeZone.url), { method: 'HEAD' });
-    return !response.ok;
-  } catch {
-    return true;
-  }
-}
-
 export function SamplePage({ onAuditionNote }: SamplePageProps) {
   const [query, setQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<SampleFilter>('All');
   const [selectedBankId, setSelectedBankId] = useState<string>('All');
-  const [banks, setBanks] = useState<SampleBankManifest[]>([]);
+  const [banks, setBanks] = useState<SampleBankManifest[]>(getCachedSampleBankManifests);
   const [message, setMessage] = useState<string | null>(null);
-  const [sampleStatus, setSampleStatus] = useState<WorkstationStatus>('LOADING SAMPLE');
-  const sampleSelectionRequestId = useRef(0);
+  const [banksLoading, setBanksLoading] = useState(true);
   const selectedZoneId = useUiStore((state) => state.selectedSampleZoneId);
   const setSelectedSampleZoneId = useUiStore((state) => state.setSelectedSampleZoneId);
   const currentPresetId = useSynthStore((state) => state.currentPreset);
@@ -135,19 +105,17 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
 
   useEffect(() => {
     let mounted = true;
-    setSampleStatus('LOADING SAMPLE');
-    setMessage('Loading bank...');
     loadPublicSampleBanks()
       .then((manifests) => {
         if (mounted) {
           setBanks(manifests);
-          setSampleStatus('READY');
+          setBanksLoading(false);
           setMessage(null);
         }
       })
       .catch((error) => {
         if (mounted) {
-          setSampleStatus('READY');
+          setBanksLoading(false);
           setMessage(error instanceof Error ? error.message : 'Sample bank manifest failed to load.');
         }
       });
@@ -163,7 +131,6 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
         bank.presets.map((preset) => ({
           bankId: bank.id,
           bankName: bank.name,
-          bankLicense: bank.license,
           preset,
         })),
       ),
@@ -193,6 +160,18 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
 
   const activePreset = getCachedSamplePreset(sampleLayer.bankId, sampleLayer.presetId);
   const activeBank = getCachedSampleBank(sampleLayer.bankId);
+  const fallback = useSyncExternalStore(
+    subscribeToSampleSources,
+    () => usesFallbackSample(sampleLayer.bankId, activePreset),
+  );
+  const isGenerated = activePreset?.zones.some((zone) => zone.url.startsWith(generatedSamplePrefix));
+  const sampleSource = fallback ? 'Generated fallback' : isGenerated ? 'Generated demo audio' : 'Sample files';
+  const sampleStatus: WorkstationStatus = banksLoading ? 'LOADING SAMPLE' : fallback ? 'FALLBACK SAMPLE' : 'READY';
+  const playbackStatus = engineMode === 'sample' && !sampleLayer.enabled
+    ? 'Enable the sample layer or select a sample preset to play.'
+    : activePreset
+      ? `${activePreset.name} · ${sampleSource}`
+      : 'Select a sample preset.';
   const selectedZone = activePreset?.zones.find((zone) => zone.id === selectedZoneId) ?? activePreset?.zones[0] ?? null;
   const selectedZoneOverride = selectedZone ? sampleLayer.zoneOverrides?.[selectedZone.id] : undefined;
   const currentZone = selectedZone ? mergeSampleZoneOverride(selectedZone, sampleLayer) : null;
@@ -228,40 +207,9 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
     setSelectedSampleZoneId(activePreset.zones[0]?.id ?? null);
   }, [activePreset, selectedZoneId, setSelectedSampleZoneId]);
 
-  const handlePreload = () => {
-    if (!sampleLayer.bankId || !sampleLayer.presetId || !activePreset) {
-      setMessage('Select a sample preset before preloading.');
-      return;
-    }
-
-    const requestId = sampleSelectionRequestId.current + 1;
-    sampleSelectionRequestId.current = requestId;
-    setSampleStatus('LOADING SAMPLE');
-    setMessage('Loading bank...');
-    updateSampleLayer({ preload: true });
-    void presetWillUseFallbackForUi(sampleLayer.bankId, activePreset).then((usesFallback) => {
-      if (sampleSelectionRequestId.current !== requestId) {
-        return;
-      }
-      setSampleStatus(usesFallback ? 'FALLBACK SAMPLE' : 'READY');
-      setMessage(usesFallback ? 'Using fallback buffer' : 'Preset ready');
-    });
-  };
-
-  const handleSelectSamplePreset = async (item: BrowserSamplePreset) => {
-    const requestId = sampleSelectionRequestId.current + 1;
-    sampleSelectionRequestId.current = requestId;
-    setSampleStatus('LOADING SAMPLE');
-    setMessage('Loading bank...');
+  const handleSelectSamplePreset = (item: BrowserSamplePreset) => {
+    setMessage(null);
     selectSamplePreset(item.bankId, item.preset.id);
-
-    const usesFallback = await presetWillUseFallbackForUi(item.bankId, item.preset);
-    if (sampleSelectionRequestId.current !== requestId) {
-      return;
-    }
-
-    setSampleStatus(usesFallback ? 'FALLBACK SAMPLE' : 'READY');
-    setMessage(usesFallback ? 'Using fallback buffer' : 'Preset ready');
   };
 
   const handleUpdateZone = (partial: Parameters<typeof updateSampleZoneOverride>[1]) => {
@@ -428,13 +376,11 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
     }
 
     clearSampleZoneOverride(selectedZone.id);
-    setSampleStatus('READY');
     setMessage('Zone reset.');
   };
 
   const handleResetAllZones = () => {
     clearAllSampleZoneOverrides();
-    setSampleStatus('READY');
     setMessage('All zone edits reset.');
   };
 
@@ -447,7 +393,6 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
     setEngineMode('sample');
     updateSampleLayer({ enabled: true });
     onAuditionNote?.(currentZone.rootNote, auditionVelocity, 720);
-    setSampleStatus('READY');
     setMessage(`Auditioning ${currentZone.id} at ${formatNote(currentZone.rootNote)} / velocity ${formatVelocity(auditionVelocity)}${defaultVelocityInZone ? '' : ' (adjusted into zone range)'}`);
   };
 
@@ -455,7 +400,6 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
     <div className="workstation-page workstation-lcd-page sample-page">
       <header className="workstation-page-header">
         <MiniDisplay eyebrow="SAMPLE" value={activePreset?.name.toUpperCase() ?? 'NO SAMPLE'} detail={activeBank?.name ?? `${visiblePresets.length} presets`} tone="mint" />
-        <WorkstationPageTabs labels={['BROWSER', 'LAYER', 'FILTER']} ariaLabel="Sample sections" variant="tabs" />
       </header>
 
       <WorkstationBreadcrumb items={['SAMPLE', activeBank?.name ?? (selectedBankId === 'All' ? 'ALL BANKS' : selectedBankId), selectedFilter === 'All' ? 'All' : selectedFilter, activePreset?.name ?? 'No Sample']} />
@@ -491,14 +435,14 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
             <div className="workstation-lcd-screen">
               <div className="sample-page-search">
                 <MiniDisplay eyebrow="Sample Browser" value={`${visiblePresets.length} SOUNDS`} detail={selectedFilter === 'All' ? 'All categories' : selectedFilter} tone="cyan" />
-                <input className="mini-input panel-input" value={query} placeholder="Search sample presets" onChange={(event) => setQuery(event.target.value)} />
+                <input className="mini-input panel-input" value={query} aria-label="Search sample presets" placeholder="Search sample presets" onChange={(event) => setQuery(event.target.value)} />
               </div>
 
               <div className="sample-page-list" aria-label="Sample presets">
                 {visiblePresets.map((item) => {
                   const active = item.bankId === sampleLayer.bankId && item.preset.id === sampleLayer.presetId;
                   return (
-                    <button key={`${item.bankId}:${item.preset.id}`} type="button" className={active ? 'sample-page-row is-active' : 'sample-page-row'} onClick={() => void handleSelectSamplePreset(item)}>
+                    <button key={`${item.bankId}:${item.preset.id}`} type="button" className={active ? 'sample-page-row is-active' : 'sample-page-row'} aria-pressed={active} onClick={() => handleSelectSamplePreset(item)}>
                       <span className="workstation-led-dot is-small" />
                       <span>
                         <strong>{item.preset.name}</strong>
@@ -518,12 +462,12 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
 
         <aside className="workstation-parameter-rack sample-page-rack">
           <section className="module-block module-block-mint workstation-card">
-            <MiniDisplay eyebrow="Layer" value={sampleLayer.enabled ? 'ON' : 'OFF'} detail={activePreset?.license ?? activeBank?.license ?? 'Select preset'} tone="mint" />
+            <MiniDisplay eyebrow="Layer" value={sampleLayer.enabled ? 'ON' : 'OFF'} detail={activePreset ? sampleSource : 'Select preset'} tone="mint" />
             <div className="sample-page-toggle-grid">
               <LedButton active={sampleLayer.enabled} onClick={() => updateSampleLayer({ enabled: !sampleLayer.enabled })}>
                 Layer
               </LedButton>
-              <LedButton active={sampleLayer.preload} onClick={handlePreload}>
+              <LedButton active={sampleLayer.preload} onClick={() => updateSampleLayer({ preload: !sampleLayer.preload })}>
                 Preload
               </LedButton>
               <LedButton active={sampleLayer.oneShot} onClick={() => updateSampleLayer({ oneShot: !sampleLayer.oneShot })}>
@@ -531,11 +475,11 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
               </LedButton>
             </div>
             <div className="workstation-knob-grid sample-page-knobs">
-              <Knob label="Level" min={0} max={1.5} step={0.01} value={sampleLayer.level} onChange={(value) => updateSampleLayer({ level: value })} displayValue={formatPercent(sampleLayer.level)} tone="mint" />
-              <Knob label="Attack" min={0.001} max={4} step={0.001} value={sampleLayer.attack} onChange={(value) => updateSampleLayer({ attack: value })} displayValue={formatTime(sampleLayer.attack)} tone="violet" />
-              <Knob label="Decay" min={0.001} max={4} step={0.001} value={sampleLayer.decay} onChange={(value) => updateSampleLayer({ decay: value })} displayValue={formatTime(sampleLayer.decay)} tone="violet" />
-              <Knob label="Sustain" min={0} max={1} step={0.01} value={sampleLayer.sustain} onChange={(value) => updateSampleLayer({ sustain: value })} displayValue={formatPercent(sampleLayer.sustain)} tone="amber" />
-              <Knob label="Release" min={0.001} max={6} step={0.001} value={sampleLayer.release} onChange={(value) => updateSampleLayer({ release: value })} displayValue={formatTime(sampleLayer.release)} tone="violet" />
+              <Knob label="Level" min={0} max={1.5} step={0.01} value={sampleLayer.level} defaultValue={layerDefaults.level} onChange={(value) => updateSampleLayer({ level: value })} displayValue={formatPercent(sampleLayer.level)} tone="mint" />
+              <Knob label="Attack" min={0.001} max={4} step={0.001} value={sampleLayer.attack} defaultValue={layerDefaults.attack} scale="log" onChange={(value) => updateSampleLayer({ attack: value })} displayValue={formatTime(sampleLayer.attack)} tone="violet" />
+              <Knob label="Decay" min={0.001} max={4} step={0.001} value={sampleLayer.decay} defaultValue={layerDefaults.decay} scale="log" onChange={(value) => updateSampleLayer({ decay: value })} displayValue={formatTime(sampleLayer.decay)} tone="violet" />
+              <Knob label="Sustain" min={0} max={1} step={0.01} value={sampleLayer.sustain} defaultValue={layerDefaults.sustain} onChange={(value) => updateSampleLayer({ sustain: value })} displayValue={formatPercent(sampleLayer.sustain)} tone="amber" />
+              <Knob label="Release" min={0.001} max={6} step={0.001} value={sampleLayer.release} defaultValue={layerDefaults.release} scale="log" onChange={(value) => updateSampleLayer({ release: value })} displayValue={formatTime(sampleLayer.release)} tone="violet" />
             </div>
           </section>
 
@@ -545,20 +489,8 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
               Filter
             </LedButton>
             <div className="workstation-knob-grid sample-page-knobs">
-              <Knob label="Cutoff" min={24} max={20000} step={1} value={sampleLayer.filterCutoff} onChange={(value) => updateSampleLayer({ filterCutoff: value })} displayValue={formatCutoff(sampleLayer.filterCutoff)} tone="amber" />
-              <Knob label="Res" min={0.1} max={24} step={0.1} value={sampleLayer.filterResonance} onChange={(value) => updateSampleLayer({ filterResonance: value })} tone="amber" />
-            </div>
-          </section>
-
-          <section className="module-block module-block-cyan workstation-card">
-            <MiniDisplay eyebrow="Engine" value={modeLabel(engineMode).toUpperCase()} detail="Sample playback mode" tone="cyan" />
-            <div className="sample-page-engine-grid">
-              {engineModes.map((mode) => (
-                <button key={mode} type="button" className={engineMode === mode ? 'performance-button is-active' : 'performance-button'} onClick={() => setEngineMode(mode)}>
-                  <span className="workstation-led-dot is-small" />
-                  {modeLabel(mode)}
-                </button>
-              ))}
+              <Knob label="Cutoff" min={24} max={20000} step={1} value={sampleLayer.filterCutoff} defaultValue={layerDefaults.filterCutoff} scale="log" onChange={(value) => updateSampleLayer({ filterCutoff: value })} displayValue={formatCutoff(sampleLayer.filterCutoff)} tone="amber" />
+              <Knob label="Res" min={0.1} max={24} step={0.1} value={sampleLayer.filterResonance} defaultValue={layerDefaults.filterResonance} onChange={(value) => updateSampleLayer({ filterResonance: value })} tone="amber" />
             </div>
           </section>
 
@@ -622,15 +554,15 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
                     </div>
 
                     <div className="workstation-knob-grid sample-page-knobs sample-zone-knobs">
-                      <Knob label="Root" min={0} max={127} step={1} value={currentZone.rootNote} onChange={handleUpdateRootNote} displayValue={formatNote(currentZone.rootNote)} tone="cyan" />
-                      <Knob label="Low" min={0} max={127} step={1} value={currentZone.lowNote} onChange={handleUpdateLowNote} displayValue={formatNote(currentZone.lowNote)} tone="mint" />
-                      <Knob label="High" min={0} max={127} step={1} value={currentZone.highNote} onChange={handleUpdateHighNote} displayValue={formatNote(currentZone.highNote)} tone="mint" />
-                      <Knob label="V Low" min={0} max={1} step={0.01} value={currentZone.lowVelocity ?? 0} onChange={handleUpdateLowVelocity} displayValue={formatVelocity(currentZone.lowVelocity ?? 0)} tone="amber" />
-                      <Knob label="V High" min={0} max={1} step={0.01} value={currentZone.highVelocity ?? 1} onChange={handleUpdateHighVelocity} displayValue={formatVelocity(currentZone.highVelocity ?? 1)} tone="amber" />
-                      <Knob label="Gain" min={0} max={1.5} step={0.01} value={currentZone.gain ?? 1} onChange={(value) => handleUpdateZone({ gain: value })} displayValue={formatPercent(currentZone.gain ?? 1)} tone="mint" />
-                      <Knob label="Pan" min={-1} max={1} step={0.01} value={currentZone.pan ?? 0} onChange={(value) => handleUpdateZone({ pan: value })} displayValue={formatPan(currentZone.pan ?? 0)} tone="violet" />
-                      <Knob label="Loop S" min={0} max={4} step={0.01} value={currentZone.loopStart ?? 0} onChange={handleUpdateLoopStart} displayValue={formatTime(currentZone.loopStart ?? 0)} tone="cyan" />
-                      <Knob label="Loop E" min={0} max={4} step={0.01} value={currentZone.loopEnd ?? 1} onChange={handleUpdateLoopEnd} displayValue={formatTime(currentZone.loopEnd ?? 1)} tone="cyan" />
+                      <Knob label="Root" min={0} max={127} step={1} value={currentZone.rootNote} defaultValue={selectedZone?.rootNote} onChange={handleUpdateRootNote} displayValue={formatNote(currentZone.rootNote)} tone="cyan" />
+                      <Knob label="Low" min={0} max={127} step={1} value={currentZone.lowNote} defaultValue={selectedZone?.lowNote} onChange={handleUpdateLowNote} displayValue={formatNote(currentZone.lowNote)} tone="mint" />
+                      <Knob label="High" min={0} max={127} step={1} value={currentZone.highNote} defaultValue={selectedZone?.highNote} onChange={handleUpdateHighNote} displayValue={formatNote(currentZone.highNote)} tone="mint" />
+                      <Knob label="V Low" min={0} max={1} step={0.01} value={currentZone.lowVelocity ?? 0} defaultValue={selectedZone?.lowVelocity ?? 0} onChange={handleUpdateLowVelocity} displayValue={formatVelocity(currentZone.lowVelocity ?? 0)} tone="amber" />
+                      <Knob label="V High" min={0} max={1} step={0.01} value={currentZone.highVelocity ?? 1} defaultValue={selectedZone?.highVelocity ?? 1} onChange={handleUpdateHighVelocity} displayValue={formatVelocity(currentZone.highVelocity ?? 1)} tone="amber" />
+                      <Knob label="Gain" min={0} max={1.5} step={0.01} value={currentZone.gain ?? 1} defaultValue={selectedZone?.gain ?? 1} onChange={(value) => handleUpdateZone({ gain: value })} displayValue={formatPercent(currentZone.gain ?? 1)} tone="mint" />
+                      <Knob label="Pan" min={-1} max={1} step={0.01} value={currentZone.pan ?? 0} defaultValue={selectedZone?.pan ?? 0} onChange={(value) => handleUpdateZone({ pan: value })} displayValue={formatPan(currentZone.pan ?? 0)} tone="violet" />
+                      <Knob label="Loop S" min={0} max={4} step={0.01} value={currentZone.loopStart ?? 0} defaultValue={selectedZone?.loopStart ?? 0} onChange={handleUpdateLoopStart} displayValue={formatTime(currentZone.loopStart ?? 0)} tone="cyan" />
+                      <Knob label="Loop E" min={0} max={4} step={0.01} value={currentZone.loopEnd ?? 1} defaultValue={selectedZone?.loopEnd ?? 1} onChange={handleUpdateLoopEnd} displayValue={formatTime(currentZone.loopEnd ?? 1)} tone="cyan" />
                     </div>
 
                     <div className="sample-page-toggle-grid">
@@ -655,12 +587,10 @@ export function SamplePage({ onAuditionNote }: SamplePageProps) {
             )}
           </section>
 
-          {message ? <div className={sampleStatus === 'FALLBACK SAMPLE' ? 'sample-bank-message is-warning' : 'sample-bank-message'}>{message}</div> : null}
         </aside>
       </div>
 
-      <WorkstationSoftKeys />
-      <WorkstationStatusBar message={message ?? (activePreset ? `${activePreset.name} ready / ${zoneRoundtripLabel}` : 'No sample loaded')} status={sampleStatus} />
+      <WorkstationStatusBar message={message ?? (banksLoading ? 'Loading sample banks…' : playbackStatus)} status={sampleStatus} />
     </div>
   );
 }

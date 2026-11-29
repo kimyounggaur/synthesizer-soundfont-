@@ -1,0 +1,15 @@
+{
+  "name": "Wave Vector Hybrid Synth",
+  "short_name": "Vector Synth",
+  "description": "A playable browser synthesizer with SoundFont layers and MIDI input.",
+  "lang": "en",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "theme_color": "#17232e",
+  "background_color": "#17232e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
